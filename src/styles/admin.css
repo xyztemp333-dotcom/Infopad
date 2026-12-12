@@ -1,0 +1,44 @@
+/* super admin: sign-in and dashboard. Loaded only with that page */
+.sacard{overflow:hidden}
+.sacard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#5b3fd6,#0a66e8)}
+.shield{width:52px;height:52px;border-radius:16px;background:rgba(91,63,214,.14);color:light-dark(#5b3fd6,#b3a2ff);display:grid;place-items:center;margin:0 auto 14px}
+.sacard .btn[type=submit]{background:#5b3fd6;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 8px 22px rgba(91,63,214,.3)}
+.sabadge{display:inline-flex;align-items:center;padding:5px 10px;border-radius:980px;background:rgba(91,63,214,.12);border:1px solid rgba(91,63,214,.35);color:light-dark(#5b3fd6,#b3a2ff);font-size:12px;font-weight:600}
+.admin .appbar .logo{margin-right:0}.admin .appbar .sp{flex:1}
+.admin .stale{opacity:.6;transition:opacity .2s .15s}
+.admin .msg{margin-top:16px}
+.grid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:20px}
+.sagrid,.sagrid2{display:grid;gap:16px;margin-top:16px;align-items:start}
+.sagrid2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.sagrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.under-title{margin:-8px 0 14px}
+.admin .row b{font-weight:600}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--g);border:1px solid var(--gb)}
+.seg button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--ink);cursor:pointer;font-size:14px;min-height:38px}
+.seg button.on{background:var(--g2);box-shadow:var(--gs);font-weight:600}
+.chart{display:flex;height:140px;margin:6px 0;border-bottom:1px solid var(--line);border-radius:0}
+.chart span{flex:1;display:flex;align-items:flex-end;justify-content:center}
+.chart i{width:calc(100% - 2px);max-width:24px;min-height:2px;border-radius:4px 4px 0 0;background:var(--act)}
+.chart i.z{opacity:.35}
+.chart:hover i,.chart:focus-visible i{opacity:.45}.chart span.on i{opacity:1}
+.axis b{color:var(--ink)}
+.mini4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini4 div{padding:14px;border-radius:14px;background:var(--g2);border:1px solid var(--gb)}
+.mini4 b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em}.mini4 span{font-size:13px;color:var(--mute)}
+.userhead{flex-wrap:wrap;align-items:center;margin-bottom:10px}.userhead h3{margin:0}.userhead .search{width:220px}
+.userfoot{flex-wrap:wrap;align-items:center;min-height:40px;margin-top:10px}.pages{display:inline-flex;align-items:center;gap:10px}
+.tblwrap{max-height:420px;overflow:auto;border-radius:10px}
+.satbl{width:100%;border-collapse:collapse;font-size:14px}
+.satbl th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:8px 6px}
+.satbl td{padding:10px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}.satbl td:first-child{font-weight:500}
+.covh{font-size:12px;font-weight:600;color:var(--mute);margin:8px 0 2px}
+.cov{list-style:none;margin:0 0 12px;padding:0}
+.cov li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:15px}
+.cov li::before{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:light-dark(#fff,#10131c);flex:none}
+.cov.yes li::before{content:"\2713";background:var(--ok)}
+.cov.wait li::before{content:"\2013";background:var(--mute)}
+.cov.no li::before{content:"\2715";background:var(--err)}
+.salog{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.salog:first-of-type{border-top:0}
+.salog .bad{color:var(--err)}
+@media(max-width:900px){.sagrid,.sagrid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.admin .appbar .sp{flex-basis:100%;height:0}.admin .seg{flex:1 1 100%}.admin .seg button{flex:1}.admin .appbar .btn{flex:1;padding:0 12px;font-size:15px}.userhead .search{width:100%}}

@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+
+# Private: never upload these
+.env
+.env.*
+!.env.example
+server/data
+*.db
+*.db-*
+*.backup
+*.pem
+*.key
+super-admin*.txt
+RESUME.md

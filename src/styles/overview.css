@@ -1,0 +1,31 @@
+/* overview (after login) */
+.appbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.appbar .logo{margin-right:auto}
+.search{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;width:280px;max-width:100%}
+.search input{border:0;background:transparent;color:var(--ink);flex:1;outline:none;font-size:16px}
+#app .wrap{max-width:1200px}
+#app .band{padding:28px 0 64px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:24px}
+.stat{background:var(--alt);border-radius:18px;padding:18px}
+.stat .v{font-weight:600;font-size:clamp(30px,3vw,40px);letter-spacing:-.03em;margin-top:4px}
+.stat .l,.stat .s{font-size:14px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.panel{background:var(--alt);border-radius:18px;padding:20px}
+.panel h3{font-size:19px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;gap:10px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:6px 0 14px}
+.bar i{display:block;height:100%;border-radius:4px}
+.rem{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.rem time{flex:none;width:92px;font-weight:600;font-size:14px;color:var(--act);white-space:nowrap}
+.rem small{display:block;color:var(--mute)}
+.ck{display:flex;align-items:center;gap:10px;min-height:40px}
+.ck input{width:20px;height:20px;accent-color:var(--act)}
+.ck.done span{text-decoration:line-through;color:var(--mute)}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:14px}
+.recent article{padding:16px;border-radius:6px 6px 6px 20px;color:#1d1d1f;min-height:140px}
+.sample{font-size:13px;color:var(--mute)}
+@media(max-width:820px){.tiles{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.shot{grid-template-columns:minmax(0,1fr)}.rail{display:none}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.board .pn:nth-of-type(n+5){display:none}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.gnav .links a:nth-child(n+3){display:none}.board{padding:16px;gap:12px}}
+@media(prefers-reduced-motion:no-preference){.shot{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{transform:translateY(40px);opacity:0}}}
+

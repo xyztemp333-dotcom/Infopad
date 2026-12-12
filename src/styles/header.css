@@ -1,0 +1,25 @@
+/* animated glass header */
+.gnav{position:relative;overflow:hidden}
+.gnav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#0a66e8,#e8467c,#f5a623,transparent);background-size:200% 100%;animation:flow 6s linear infinite;opacity:.7}
+@keyframes flow{to{background-position:-200% 0}}
+.gnav .wrap{height:60px}
+.gnav .links{position:relative;align-items:center;gap:4px}
+.gnav .links a{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:980px;font-size:14px;opacity:.75;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.gnav .links a:hover{transform:translateY(-1px)}
+.gnav .links a.on{opacity:1;font-weight:600}
+.pill{position:absolute;top:50%;left:0;height:38px;width:0;transform:translateY(-50%);border-radius:980px;background:var(--g2);box-shadow:var(--gs);opacity:0;transition:left .45s cubic-bezier(.3,1.4,.5,1),width .45s cubic-bezier(.3,1.4,.5,1),opacity .25s}
+.logo{font-size:17px}.logo i{width:28px;height:28px;border-radius:8px;transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.logo:hover i{transform:rotate(-12deg) scale(1.12)}
+.loginbtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 18px;border-radius:980px;background:var(--act);color:#fff!important;opacity:1!important;font-size:14px!important;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 18px light-dark(rgba(10,102,232,.35),rgba(59,140,255,.3))}
+.loginbtn::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.2s ease-in-out 1.2s infinite}
+@keyframes shine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.loginbtn svg{transition:transform .3s cubic-bezier(.3,1.8,.5,1)}.loginbtn:hover svg{transform:translateX(4px)}
+.loginbtn:hover{text-decoration:none}
+@media(prefers-reduced-motion:no-preference){
+.gnav{animation:navin .7s cubic-bezier(.2,1,.3,1) both}
+@keyframes navin{from{transform:translateY(-100%);opacity:0}}
+.gnav .logo,.gnav .links a,.gnav .loginbtn{animation:itemin .6s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(.25s + var(--d,0)*.07s)}
+@keyframes itemin{from{opacity:0;transform:translateY(-14px)}}
+.logo i{animation:wiggle 4s ease-in-out 1.5s infinite}
+@keyframes wiggle{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-14deg)}96%{transform:rotate(10deg)}}}
+@media(prefers-reduced-motion:reduce){.gnav::after,.loginbtn::before{animation:none}}

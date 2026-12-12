@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfoPad</title>
+<meta name="claude:search" content="A product landing page mock-up for InfoPad, a sticky-notes web app, styled as frosted glass over soft drifting colour. Visitors see a large hero with an app preview, feature tiles for categories, reminders, checklists and the overview, then log in or create an account on a separate page. After logging in it shows an overview dashboard with note counts, notes per category, reminders and checklist points.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="site">
+<header class="gnav"><div class="wrap">
+<a class="logo" href="#"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2.4" aria-hidden="true"><path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/></svg></i>InfoPad</a>
+<nav class="links" aria-label="Main"><span class="pill" aria-hidden="true"></span><a href="#categories" style="--d:1">Categories</a><a href="#reminders" style="--d:2">Reminders</a><a href="#checklists" style="--d:3">Checklists</a><a href="#how" style="--d:4">How it works</a></nav>
+<div class="end"><a class="loginbtn" href="#login" style="--d:5"><span>Log in</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+</div></header>
+
+<main data-view="home">
+<section class="hero"><div class="wrap">
+<div class="eyebrow">InfoPad</div>
+<h1>Every note in its place. Every reminder on time.</h1>
+<p class="lead">InfoPad sorts your notes into categories, keeps your checklists tidy and reminds you before things slip, all from one calm overview.</p>
+<div class="cta"><a class="more" href="#categories">See what it can do</a></div>
+</div>
+<div class="wrap" style="max-width:1024px">
+<div class="shot" aria-label="Preview of the InfoPad notes board" role="img">
+<div class="rail">
+<b>Categories</b>
+<span class="on"><i class="dot" style="background:#8e8e93"></i>All notes<em>48</em></span>
+<span><i class="dot" style="background:#0a66e8"></i>Work<em>18</em></span>
+<span><i class="dot" style="background:#f5a623"></i>Personal<em>12</em></span>
+<span><i class="dot" style="background:#a259e6"></i>Ideas<em>9</em></span>
+<span><i class="dot" style="background:#34a853"></i>Shopping<em>5</em></span>
+<span><i class="dot" style="background:#e8467c"></i>Finance<em>4</em></span>
+</div>
+<div class="board">
+<h3>All notes</h3>
+<div class="pn" style="background:color-mix(in srgb,#fff3b0 62%,transparent)"><small>Personal</small><b>Weekend plan</b>Visit grandparents, clean the room, movie night.</div>
+<div class="pn" style="background:color-mix(in srgb,#dbe7ff 62%,transparent)"><small>Work</small><b>Sprint goals</b><div class="ck2"><i class="box on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></i><s>Login flow</s></div><div class="ck2"><i class="box"></i>Fix search</div></div>
+<div class="pn" style="background:color-mix(in srgb,#d6f3e2 62%,transparent)"><small>Finance</small><b>Electricity bill</b>Due on the 10th.<br><span class="tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tomorrow, 9 AM</span></div>
+<div class="pn" style="background:color-mix(in srgb,#ece3ff 62%,transparent)"><small>Ideas</small><b>App ideas</b>Colour tags, dark mode, share a note.</div>
+<div class="pn" style="background:color-mix(in srgb,#ffe0ea 62%,transparent)"><small>Shopping</small><b>Groceries</b>Milk, rice, dal, vegetables, tea.</div>
+<div class="pn" style="background:color-mix(in srgb,#fff3b0 62%,transparent)"><small>Personal</small><b>Books to read</b>Atomic Habits, Deep Work.</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="tiles">
+<div class="tile" id="categories">
+<h2>Categories.</h2>
+<p class="sub">Work, Personal, Ideas or your own. Every note has a home and a colour.</p>
+<div class="vis chips"><span><i class="dot" style="background:#0a66e8"></i>Work</span><span><i class="dot" style="background:#f5a623"></i>Personal</span><span><i class="dot" style="background:#a259e6"></i>Ideas</span><span><i class="dot" style="background:#34a853"></i>Shopping</span><span><i class="dot" style="background:#e8467c"></i>Finance</span><span>+ New category</span></div>
+</div>
+<div class="tile" id="reminders">
+<h2>Reminders.</h2>
+<p class="sub">Give any note a date and time. See what is next before it is late.</p>
+<div class="vis list">
+<div><time>Today, 6 PM</time><span>Team call follow-up<small>Work</small></span></div>
+<div><time>Tomorrow</time><span>Pay electricity bill<small>Finance</small></span></div>
+<div><time>Wednesday</time><span>Birthday gift for Mom<small>Personal</small></span></div>
+</div>
+</div>
+<div class="tile" id="checklists">
+<h2>Checklists.</h2>
+<p class="sub">Turn a note into points and tick them off as you go.</p>
+<div class="vis list">
+<div><i class="box on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></i><span class="done">Buy groceries</span></div>
+<div><i class="box"></i><span>Send invoice to client</span></div>
+<div><i class="box"></i><span>Book train tickets</span></div>
+</div>
+</div>
+<div class="tile dark">
+<h2>One calm overview.</h2>
+<p class="sub">Your notes, categories, reminders and open points, the moment you log in.</p>
+<div class="nums"><div><strong>48</strong><span>Notes</span></div><div><strong>5</strong><span>Categories</span></div><div><strong>4</strong><span>Reminders</span></div><div><strong>3</strong><span>Open points</span></div></div>
+</div>
+</section>
+
+<section class="how" id="how"><div class="wrap">
+<h2>Up and running in a minute.</h2>
+<div class="steps">
+<div><span>1</span><b>Create your account</b><p>Pick a username, add your mobile number and set a password.</p></div>
+<div><span>2</span><b>Add your notes</b><p>Write a note, choose a category, add a reminder or checklist.</p></div>
+<div><span>3</span><b>Check your overview</b><p>See everything that matters at a glance.</p></div>
+</div>
+</div></section>
+</main>
+
+<header class="ahead" hidden><div class="wrap">
+<a class="logo" href="#"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2.4" aria-hidden="true"><path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/></svg></i>InfoPad</a>
+<a class="back" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to home</a>
+</div></header>
+<section class="auth" data-view="auth" hidden><div id="login" class="card"></div></section>
+<footer><div class="wrap"><span>Copyright © 2026 InfoPad. Sample content shown for preview.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></span></div></footer>
+</div>
+
+<div id="app" hidden>
+<div class="wrap">
+<div class="appbar">
+<a class="logo" href="#"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2.4" aria-hidden="true"><path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/></svg></i>InfoPad</a>
+<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search notes" aria-label="Search notes"></label>
+<button class="btn" type="button" id="newNote">+ New note</button>
+<button class="btn ghost" type="button" id="logout">Log out</button>
+</div>
+<div class="shell">
+<aside class="side" id="side" aria-label="Categories">
+<a class="sidelink" href="#overview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Overview</a>
+<div class="sidehead" id="rootDrop"><span>Categories</span><button type="button" id="addTop" aria-label="New category" title="New category">+</button></div>
+<ul class="tree" id="tree" role="list"></ul>
+<div class="outzone" id="outZone" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Drop outside to make it a main category</div>
+<p class="sidetip">Drag a category onto another to put it inside, or drag it out to make it a main category.</p>
+</aside>
+<div class="mainc">
+<div class="band" id="ov" style="padding-top:28px">
+<h1 style="font-size:clamp(28px,3.4vw,40px)" id="hi">Hi there, here's your overview</h1>
+<p class="sample">Reminders and checklist points are sample data for now.</p>
+<div class="grid4" id="stats"></div>
+<div class="grid3">
+<section class="panel"><h3>Notes by category</h3><div id="cats"></div></section>
+<section class="panel"><h3>Upcoming reminders</h3><div id="rems"></div></section>
+<section class="panel"><h3>Checklist points</h3><div id="checks"></div></section>
+</div>
+<h3 style="font-size:20px;margin-top:32px">Recent notes</h3>
+<div class="recent" id="recent"></div>
+</div>
+<section id="editor" class="band" style="padding-top:24px" hidden aria-labelledby="edt">
+<div class="edhead"><a class="back" href="#overview"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Overview</a><span class="sample" id="saved" aria-live="polite"></span><span class="avs" id="avs"></span><button class="btn ghost" type="button" id="shareBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button><button class="btn" type="button" id="saveNote">Save note</button></div>
+<h1 id="edt" style="font-size:clamp(28px,3.4vw,40px);margin:8px 0 24px">New note</h1>
+<div class="catbox">
+<label for="cat" class="lab">Category</label>
+<div class="combo"><input id="cat" role="combobox" aria-expanded="false" aria-controls="catlist" aria-autocomplete="list" aria-describedby="cat-e" autocomplete="off" spellcheck="false" placeholder="Type a category, like Work or Personal / Marriage"><ul id="catlist" role="listbox" aria-label="Categories" hidden></ul></div>
+<div id="suggest" class="suggest" role="status" hidden></div>
+<p class="sample" style="margin:8px 0 0">Tip: type <b>Personal / Marriage / Haldi</b> to make sub-categories in one go.</p>
+<div id="smart"></div>
+<p class="ferr" id="cat-e" aria-live="polite"></p>
+<div class="mycats"><span class="lab2">Your categories</span><div id="chips" class="chips2"></div></div>
+</div>
+<div class="pad" id="pad">
+<div class="padtop"><span class="selcat" id="selcat">No category yet</span><span class="todoc" id="todoc"></span></div>
+<input id="ntitle" placeholder="Give it a title" aria-label="Note title" autocomplete="off">
+<div id="nbody" class="rte empty" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note text" data-ph="Spill it here. Type / for blocks, or try - for bullets and [] for a checklist."><p><br></p></div>
+<div class="recbar" id="recbar" hidden><span class="rdot" aria-hidden="true"></span><span>Recording</span><span id="rectime">0:00</span><span class="wave live" id="recwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="btn sm" id="recstop">Stop</button></div>
+<div class="voices" id="voices" hidden></div>
+<input type="file" id="vfile" accept="audio/*" hidden>
+<div class="padfoot"><span id="wc">0 words</span><span class="tip">Select text for quick styles</span></div>
+</div>
+<div class="dock" id="dock" role="toolbar" aria-label="Formatting"></div>
+<div class="bubble" id="bubble" role="toolbar" aria-label="Quick styles" hidden></div>
+<ul class="slash" id="slash" role="listbox" aria-label="Insert block" hidden></ul>
+</section>
+<section id="board" class="band" style="padding-top:24px" hidden></section>
+</div></div></div>
+<div class="modal" id="share" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sht">
+<div class="shead"><h2 id="sht">Share this note</h2><button type="button" class="vdel" data-sclose aria-label="Close">×</button></div>
+<section><h3>Send by Gmail</h3>
+<label class="lab" for="sto">Their Gmail address</label><input id="sto" class="sin" type="email" placeholder="name@gmail.com" autocomplete="email">
+<label class="lab" for="smsg" style="margin-top:12px">Message (optional)</label><input id="smsg" class="sin" placeholder="Hey, here are the Haldi plans">
+<p class="ferr" id="serr" aria-live="polite"></p>
+<div class="srow"><a class="btn" id="gm" href="#" target="_blank" rel="noopener">Open Gmail draft</a><button type="button" class="btn ghost" id="copyTxt">Copy note text</button></div>
+<p class="sample">Opens a ready-to-send email in Gmail with the note inside. Voice notes can't ride along in a link yet; the full app will email them directly.</p></section>
+<section><h3>Collaborators</h3>
+<div class="srow"><input id="cmail" class="sin" type="email" placeholder="Add people by email" aria-label="Collaborator email" style="flex:1"><select id="crole" class="sin" aria-label="Access" style="flex:none;width:auto"><option value="edit">Can edit</option><option value="view">Can view</option></select><button type="button" class="btn" id="cadd">Invite</button></div>
+<p class="ferr" id="cerr" aria-live="polite"></p>
+<ul class="clist" id="clist"></ul>
+<p class="sample">In this preview, invites are saved with the note on this device only.</p></section>
+</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

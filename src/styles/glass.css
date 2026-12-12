@@ -1,0 +1,52 @@
+/* ===== GLASS THEME (kaanch): every surface is frosted glass over a living colour field ===== */
+:root{--g:light-dark(rgba(255,255,255,.42),rgba(28,30,42,.42));--g2:light-dark(rgba(255,255,255,.6),rgba(40,42,58,.55));
+--gb:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));--gl:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.22));
+--gs:0 1px 0 var(--gl) inset,0 0 0 1px var(--gb) inset,0 10px 40px light-dark(rgba(60,60,120,.12),rgba(0,0,0,.45));
+--blur:saturate(170%) blur(22px);--field:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.28));
+--line:light-dark(rgba(29,29,31,.12),rgba(255,255,255,.14));--soft:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.08));--mute:light-dark(#55555c,#b4b4bd)}
+body{background:light-dark(#eef0fa,#07080f)}
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.7}
+.bgfx i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-8vw;background:light-dark(#9ec5ff,#1e4bff);animation:drift1 22s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:40vw;height:40vw;right:-8vw;top:10vh;background:light-dark(#ffc2e2,#b4237a);animation:drift2 26s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:38vw;height:38vw;left:25vw;bottom:-14vw;background:light-dark(#ffe59a,#c47a00);animation:drift1 30s ease-in-out infinite alternate-reverse}
+.bgfx i:nth-child(4){width:30vw;height:30vw;right:18vw;bottom:5vh;background:light-dark(#b7f0d6,#0b8a6a);animation:drift2 24s ease-in-out infinite alternate-reverse}
+.bgfx::after{content:"";position:absolute;inset:0;background:radial-gradient(light-dark(rgba(255,255,255,.25),rgba(0,0,0,.25)) 1px,transparent 1px) 0 0/22px 22px;opacity:.35}
+@keyframes drift1{to{transform:translate(8vw,6vh) scale(1.1)}}@keyframes drift2{to{transform:translate(-7vw,8vh) scale(.92)}}
+.glass,.gnav,.ahead,.shot,.tile,.card,.stat,.panel,.pad,.col,.side,.smart,.suggest,#catlist,.slash,.list,.chips span,.empty-b,footer,.appbar,.nc,.recent article,.steps span,.chip2,.mini,.search,.field input,.pw,#cat,.btn.ghost,.logo i{background:var(--g);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--gs);border-color:var(--gb)}
+.hero,.how,.auth,.tiles{background:transparent}
+.gnav{background:light-dark(rgba(255,255,255,.35),rgba(10,10,20,.4))}
+.ahead{background:light-dark(rgba(255,255,255,.3),rgba(10,10,20,.35));border-bottom:1px solid var(--gb)}
+.appbar{border:1px solid var(--gb);border-radius:20px;padding:10px 14px;margin-top:14px}
+.side{border:1px solid var(--gb);border-radius:24px;padding:16px 10px;margin-top:20px;top:14px;max-height:calc(100vh - 28px)}
+.shot{border:1px solid var(--gb);border-bottom:0}.rail{background:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.04));border-right:1px solid var(--gb)}
+.rail span.on{background:var(--g2)}
+.tile{border:1px solid var(--gb);position:relative}
+.tile.dark{background:light-dark(rgba(20,22,35,.62),rgba(0,0,0,.5));color:#f5f5f7}
+.nums div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.list{border:1px solid var(--gb)}
+.card{border:1px solid var(--gb);background:var(--g2)}
+.stat,.panel,.col,.empty-b{border:1px solid var(--gb)}
+.field input,.pw,#cat,.search{background:var(--field)}
+.pw input{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+footer{border-top:1px solid var(--gb)}footer .wrap{border-top:0}
+.btn{box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 8px 22px light-dark(rgba(10,102,232,.3),rgba(59,140,255,.25))}
+.btn.ghost{color:var(--act);border:1px solid var(--gb)}
+/* writing on glass */
+.pad{background:light-dark(rgba(255,255,255,.34),rgba(30,32,46,.38));border:1px solid var(--gb);box-shadow:var(--gs),0 30px 80px light-dark(rgba(60,60,120,.16),rgba(0,0,0,.5))}
+.pad::before{inset:0;width:auto;height:auto;background:linear-gradient(125deg,light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14)) 0%,transparent 28%,transparent 62%,light-dark(rgba(255,255,255,.35),rgba(255,255,255,.06)) 100%),radial-gradient(60% 50% at 90% 0%,var(--catSoft),transparent);z-index:-1}
+.rte,#ntitle{text-shadow:0 1px 0 light-dark(rgba(255,255,255,.6),rgba(0,0,0,.3))}
+.rte blockquote{background:var(--g2);border:1px solid var(--gb)}
+.selcat{background:var(--g2);border:1px solid var(--gb)}
+.dock{background:light-dark(rgba(20,22,35,.55),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.25);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 18px 40px rgba(0,0,0,.25)}
+.bubble{background:rgba(20,22,35,.6);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.25)}
+.nc,.recent article{color:var(--ink);border:1px solid var(--gb)}
+.tdone{background:var(--g2)}
+.chip2.sub{background:var(--soft)}
+.smart{border:1px dashed var(--gb)}
+/* mirror sweep: a soft light glides across glass on hover */
+.tile::after,.card::after,.stat::after,.nc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 35%,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12)) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;transition:background-position .9s ease}
+.tile:hover::after,.card:hover::after,.stat:hover::after,.nc:hover::after{background-position:-50% 0}
+.card,.stat,.nc{position:relative}
+@media(prefers-reduced-motion:reduce){.bgfx i{animation:none}.tile::after,.card::after,.stat::after,.nc::after{transition:none}}
+
