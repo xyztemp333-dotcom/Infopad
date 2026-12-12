@@ -1,6 +1,6 @@
 {
   "terminal.integrated.env.windows": {
-    "Path": "C:\\Program Files\\nodejs;${env:Path}"
+    "Path": "C:\\Program Files\\nodejs;C:\\Program Files\\Git\\cmd;${env:Path}"
   },
   "terminal.integrated.defaultProfile.windows": "Command Prompt"
 }

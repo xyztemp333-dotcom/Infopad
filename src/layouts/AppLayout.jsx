@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
-import Icon from '../components/Icon.jsx';
+import GlobalSearch from '../components/header/GlobalSearch.jsx';
+import Notifications from '../components/header/Notifications.jsx';
 import Logo from '../components/Logo.jsx';
 import Sidebar from '../components/sidebar/Sidebar.jsx';
 import { ToastProvider, useToast } from '../context/ToastContext.jsx';
 import { errorMessage, infopadApi, useLogoutMutation, useWorkspaceQuery } from '../store/api.js';
 import { importLegacy } from '../store/importLegacy.js';
+import { hasUnsaved, keepDraft, saveEverything } from '../store/unsaved.js';
 
 export default function AppLayout({ user }) {
   return (
@@ -17,7 +19,9 @@ export default function AppLayout({ user }) {
 }
 
 function Frame({ user }) {
-  const writing = useLocation().pathname === '/new-note';
+  const { pathname } = useLocation();
+  const writing = pathname === '/new-note';
+  const onePage = writing || pathname === '/trash' || pathname.startsWith('/note/'); // phones leave out the categories here
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const toast = useToast();
@@ -32,26 +36,35 @@ function Frame({ user }) {
     );
   }, [isSuccess, user, dispatch, toast]);
 
+  // The browser asks before closing the tab while something is not saved yet.
+  useEffect(() => {
+    const onLeave = e => { if (hasUnsaved()) e.preventDefault(); };
+    window.addEventListener('beforeunload', onLeave);
+    return () => window.removeEventListener('beforeunload', onLeave);
+  }, []);
+
   async function onLogout() {
+    if (!(await saveEverything()) && !window.confirm('Your last changes are not saved yet. Log out anyway and lose them?')) return;
     try {
       await logout().unwrap();
     } catch (problem) {
       return toast(errorMessage(problem)); // still logged in, so do not pretend otherwise
     }
+    keepDraft(null); // the next person must not find it
+    await dispatch(infopadApi.util.upsertQueryData('me', undefined, null));
     navigate('/login');
-    dispatch(infopadApi.util.upsertQueryData('me', undefined, null));
   }
 
   return (
     <div className="wrap">
       <div className="appbar">
         <Logo />
-        <label className="search"><Icon name="search" /><input type="search" placeholder="Search notes" aria-label="Search notes" /></label>
-        {!writing && <Link className="btn" to="/new-note">+ New note</Link>}
+        {isSuccess && <><GlobalSearch /><Notifications /></>}
+        {!writing && <Link className="btn" to="/new-note">+ New<span className="wide"> note</span></Link>}
         <button className="btn ghost" type="button" onClick={onLogout}>Log out</button>
       </div>
       {isSuccess ? (
-        <div className="shell">
+        <div className={onePage ? 'shell one' : 'shell'}>
           <Sidebar />
           <div className="mainc"><Outlet /></div>
         </div>

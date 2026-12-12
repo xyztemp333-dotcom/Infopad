@@ -25,7 +25,7 @@ export async function createApp(config) {
   const notes = notesRepository(db, vault);
   const usage = usageRepository(db);
   const admin = adminRepository(db);
-  const cleanUp = () => Promise.all([accounts.cleanUp(), admin.cleanUp()]);
+  const cleanUp = () => Promise.all([accounts.cleanUp(), admin.cleanUp(), notes.cleanUp()]);
   try {
     await checkKey(db, vault);
     if (!config.production) await seedDemo({ accounts, categories, notes });

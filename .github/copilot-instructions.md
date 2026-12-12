@@ -10,6 +10,7 @@
 ## State
 - Server data goes through RTK Query in `store/api.js`. Change notes and categories through `store/actions.js`, which saves to the server first and then updates the store.
 - Shared screen state goes in `store/uiSlice.js`. Context is only for toasts. Keep form and editor drafts in their component.
+- The open note saves through `hooks/useAutosave.js`. `store/unsaved.js` knows what is not saved yet: use it before anything that would close the editor.
 - Components read data with `useWorkspace()` and `useTree()`.
 - Do not store notes, passwords or session tokens in `localStorage`.
 
@@ -31,4 +32,4 @@
 ## Run and verify
 - First time only: `node --run db:create`. Then `node --run dev`, `node --run test`, `node --run build`. Demo login in development is `demo` / `demo1234`.
 - Add a test in `server/test/` for any change to login, permissions or stored data.
-- There are no automated UI tests. Check login, category creation and dragging, saving a note, rich text and checklists, and sharing, at desktop and mobile widths and in light and dark.
+- There are no automated UI tests. Check login, category creation and dragging, saving, editing, deleting and restoring a note, search, the bell, rich text and checklists, and sharing, at desktop and mobile widths and in light and dark.

@@ -1,23 +1,21 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useToast } from '../context/ToastContext.jsx';
 import { nameOf } from '../lib/categories.js';
 import * as actions from '../store/actions.js';
 import { errorMessage } from '../store/api.js';
-import { selectCats, selectNotes, selectUser } from '../store/selectors.js';
+import { selectCats, selectNotes, selectTrash, selectUser } from '../store/selectors.js';
 import { addingStarted, addingStopped, expanded, revealed, toggled } from '../store/uiSlice.js';
 
-/** The logged-in user's categories and notes, and the ways to add to them. */
+/** The logged-in user's categories, notes and Trash. */
 export function useWorkspace() {
   const dispatch = useDispatch();
   const user = useSelector(selectUser);
   const cats = useSelector(selectCats);
   const notes = useSelector(selectNotes);
-  const changes = useMemo(() => ({
-    ensureCategory: path => dispatch(actions.ensureCategory(path)),
-    saveNote: note => dispatch(actions.saveNote(note)),
-  }), [dispatch]);
-  return { user, cats, notes, ...changes };
+  const trash = useSelector(selectTrash);
+  const ensureCategory = useCallback(path => dispatch(actions.ensureCategory(path)), [dispatch]);
+  return { user, cats, notes, trash, ensureCategory };
 }
 
 /** Sidebar controls that pages use too. */

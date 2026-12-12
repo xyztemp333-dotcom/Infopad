@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { burst } from '../lib/burst.js';
 import { SHORTCUTS, SLASH_ITEMS, activeFormats, applyCommand, inListItem, setLineText } from '../lib/editorCommands.js';
 import { useLatest } from './useLatest.js';
@@ -9,7 +9,7 @@ const CHECKBOX_WIDTH = 30;
  * Drives the contenteditable note body. The browser owns its content, React only
  * owns what is around it: toolbar state, the selection bubble and the slash menu.
  */
-export function useRichText({ onChange, onVoice, onCleared }) {
+export function useRichText({ initial, onChange, onVoice, onCleared }) {
   const bodyRef = useRef(null);
   const savedRange = useRef(null);
   const wasCleared = useRef(false);
@@ -19,6 +19,8 @@ export function useRichText({ onChange, onVoice, onCleared }) {
   const [slash, setSlash] = useState(null); // { items, index, rect }
   const [markersOpen, setMarkersOpen] = useState(false);
   const [stats, setStats] = useState({ words: '0 words', todo: '', empty: true });
+  const content = useRef({ text: initial?.text ?? '', html: initial?.html ?? '' }); // still readable after the editor has closed
+  const readStats = useRef(null);
 
   const syncToolbar = useCallback(() => {
     const root = bodyRef.current;
@@ -31,7 +33,13 @@ export function useRichText({ onChange, onVoice, onCleared }) {
   }, []);
 
   useEffect(() => {
-    if (!bodyRef.current.firstChild) bodyRef.current.innerHTML = '<p><br></p>';
+    if (!bodyRef.current.firstChild) {
+      const { html, text } = content.current;
+      if (html) bodyRef.current.innerHTML = html; // cleaned by the server when it was saved
+      else bodyRef.current.innerText = text;
+      if (!bodyRef.current.firstChild) bodyRef.current.innerHTML = '<p><br></p>';
+      wasCleared.current = readStats.current().cleared;
+    }
     const onMouseDown = e => {
       if (!e.target.closest('#marks,[data-cmd=hl]')) setMarkersOpen(false);
       if (!e.target.closest('#slash,#nbody')) setSlash(null);
@@ -44,11 +52,9 @@ export function useRichText({ onChange, onVoice, onCleared }) {
     };
   }, [syncToolbar]);
 
-  const getText = () => bodyRef.current.innerText.trim();
-
-  function changed() {
+  function measure() {
     const root = bodyRef.current;
-    const text = getText();
+    const text = root.innerText.trim();
     const words = text ? text.split(/\s+/).length : 0;
     const items = root.querySelectorAll('ul.todo>li');
     const done = root.querySelectorAll('ul.todo>li.done').length;
@@ -57,7 +63,13 @@ export function useRichText({ onChange, onVoice, onCleared }) {
       todo: items.length ? `${done}/${items.length} done` : '',
       empty: !text && !root.querySelector('li,hr,h2,blockquote'),
     });
-    const cleared = items.length > 1 && done === items.length;
+    return { text, items, cleared: items.length > 1 && done === items.length };
+  }
+  useLayoutEffect(() => { readStats.current = measure; });
+
+  function changed() {
+    const { text, items, cleared } = measure();
+    content.current = { text, html: bodyRef.current.innerHTML };
     if (cleared && !wasCleared.current) {
       const r = items[items.length - 1].getBoundingClientRect();
       burst(r.left + 20, r.top, 26);
@@ -137,8 +149,8 @@ export function useRichText({ onChange, onVoice, onCleared }) {
   return {
     bodyProps: { ref: bodyRef, onInput, onKeyDown, onClick },
     formats, selectionRect, slash, markersOpen, stats,
-    run, pickSlash, getText,
-    getHtml: () => bodyRef.current.innerHTML,
+    run, pickSlash,
+    getContent: () => content.current,
     focus: () => bodyRef.current.focus(),
   };
 }

@@ -111,6 +111,17 @@ const MIGRATIONS = [
   CREATE INDEX notes_created ON notes(created_at);
   CREATE INDEX security_events_at ON security_events(at);
   `,
+  `
+  -- version goes up with every save, so an editor that is out of date cannot overwrite newer text.
+  -- A note with deleted_at is in Trash. Reminder times are readable, because the reminder totals need them.
+  ALTER TABLE notes
+    ADD COLUMN version integer NOT NULL DEFAULT 1,
+    ADD COLUMN updated_at timestamptz,
+    ADD COLUMN remind_at timestamptz,
+    ADD COLUMN reminder_read_at timestamptz,
+    ADD COLUMN deleted_at timestamptz;
+  CREATE INDEX notes_deleted ON notes(deleted_at) WHERE deleted_at IS NOT NULL;
+  `,
 ];
 
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];

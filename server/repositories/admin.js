@@ -1,3 +1,4 @@
+import { TRASH_DAYS } from '../../shared/rules.js';
 import { hashToken, newToken } from '../lib/crypto.js';
 
 const MINUTE = 60_000;
@@ -10,7 +11,8 @@ const date = ms => new Date(ms);
 const FROM = 'CURRENT_DATE - ($1::int - 1)';
 // Sample data would distort the numbers.
 const PEOPLE = "(SELECT id, username, created_at FROM users WHERE username <> 'demo')";
-const NOTES = `(SELECT n.* FROM notes n JOIN ${PEOPLE} u ON u.id = n.user_id)`;
+const ALL_NOTES = `(SELECT n.* FROM notes n JOIN ${PEOPLE} u ON u.id = n.user_id)`;
+const NOTES = `(SELECT * FROM ${ALL_NOTES} a WHERE deleted_at IS NULL)`; // notes in Trash are counted separately
 const CATEGORIES = `(SELECT c.* FROM categories c JOIN ${PEOPLE} u ON u.id = c.user_id)`;
 const VOICES = `(SELECT v.id, v.created_at, n.user_id FROM voice_clips v JOIN ${NOTES} n ON n.id = v.note_id)`;
 
@@ -91,10 +93,18 @@ export function adminRepository(db) {
         (SELECT COALESCE(SUM(uses), 0) FROM usage_daily WHERE feature = 'gmail' AND day >= ${FROM})::int AS gmail,
         (SELECT COALESCE(SUM(uses), 0) FROM usage_daily WHERE feature = 'copy' AND day >= ${FROM})::int AS copy`, days);
 
+      // The daily totals stay when notes are removed for good, so they give the all-time number.
+      const deleted = await db.get(`SELECT
+        (SELECT COALESCE(SUM(uses), 0) FROM usage_daily WHERE feature = 'note_deleted' AND day >= ${FROM})::int AS period,
+        (SELECT COALESCE(SUM(uses), 0) FROM usage_daily WHERE feature = 'note_deleted')::int AS ever,
+        (SELECT COUNT(*) FROM ${ALL_NOTES} t WHERE deleted_at > now() - interval '${TRASH_DAYS} days')::int AS "inTrash"`, days);
+      const reminders = await db.get(`SELECT COUNT(*)::int AS set, (COUNT(*) FILTER (WHERE remind_at > now()))::int AS upcoming
+        FROM ${NOTES} t WHERE remind_at IS NOT NULL`);
+
       const signIns = await db.all("SELECT at, event FROM security_events WHERE event LIKE 'admin\\_login%' ORDER BY at DESC, id DESC LIMIT 8");
       const { active, ...features } = people;
       return {
-        totals, active, features, sharing,
+        totals, active, features, sharing, deleted, reminders,
         newUsers: await perDay(PEOPLE), newNotes: await perDay(NOTES),
         signIns: signIns.map(e => ({ at: e.at.getTime(), result: e.event.replace(/^admin_login_?/, '') || 'ok' })),
       };

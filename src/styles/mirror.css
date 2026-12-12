@@ -1,0 +1,19 @@
+/* mirror glass: a light edge, a reflection that slides across, and screens that rise into place */
+.stat,.panel,.side,.edfoot,.tr,.nc{box-shadow:var(--gs),inset 0 -1px 0 light-dark(rgba(255,255,255,.5),rgba(255,255,255,.06))}
+.panel{position:relative}
+.stat::before,.panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.5),rgba(255,255,255,.07)) 0,transparent 42%)}
+.stat>*,.panel>*{position:relative}
+.panel::after,.tr::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 38%,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1)) 50%,transparent 62%);background-size:260% 100%;background-position:160% 0}
+.tr{position:relative}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg)}
+@media(prefers-reduced-motion:no-preference){
+.panel::after,.tr::after{transition:background-position .9s ease}.panel:hover::after,.tr:hover::after{background-position:-60% 0}
+.btn::after{transition:left .6s ease}.btn:hover::after{left:130%}
+.bgfx::after{animation:shimmer 14s ease-in-out infinite alternate}
+#app .band>*{animation:enter .5s cubic-bezier(.2,.8,.2,1) backwards}
+#app .band>*:nth-child(2){animation-delay:.04s}#app .band>*:nth-child(3){animation-delay:.08s}#app .band>*:nth-child(4){animation-delay:.12s}#app .band>*:nth-child(n+5){animation-delay:.16s}
+}
+@keyframes shimmer{to{background-position:22px 11px;opacity:.6}}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

@@ -20,7 +20,7 @@ async function readPeaks(blob) {
   }
 }
 
-/** Prepares a recording or audio file for the editor. Call URL.revokeObjectURL(src) when it is removed. */
+/** Prepares a recording or audio file for the editor. */
 export async function toVoiceNote(blob) {
-  return { blob, src: URL.createObjectURL(blob), ...(await readPeaks(blob)) };
+  return { blob, ...(await readPeaks(blob)) };
 }

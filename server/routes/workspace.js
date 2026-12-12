@@ -1,14 +1,15 @@
 import express, { Router } from 'express';
 import { LIMITS } from '../../shared/rules.js';
 import { ApiError, notFound } from '../lib/errors.js';
-import { audioType, idSchema, moveSchema, noteSchema, parse, pathSchema, usageSchema, voiceSchema } from '../validation.js';
+import { audioType, idSchema, moveSchema, noteSchema, noteUpdateSchema, parse, pathSchema, readSchema, restoreSchema, usageSchema, voiceSchema } from '../validation.js';
 
 /** Categories, notes and voice clips of the logged-in user. Mounted behind requireUser. */
 export function workspaceRoutes({ categories, notes, usage }) {
   const router = Router();
 
   router.get('/workspace', async (req, res) => {
-    res.json({ categories: await categories.list(req.user.id), notes: await notes.list(req.user.id) });
+    const all = await notes.list(req.user.id);
+    res.json({ categories: await categories.list(req.user.id), notes: all.filter(n => !n.deletedAt), trash: all.filter(n => n.deletedAt) });
   });
 
   router.post('/categories', async (req, res) => {
@@ -21,10 +22,42 @@ export function workspaceRoutes({ categories, notes, usage }) {
     res.json({ categories: await categories.move(req.user.id, parse(idSchema, req.params.id), parentId) });
   });
 
-  router.post('/notes', async (req, res) => {
-    const note = parse(noteSchema, req.body);
+  const readNote = async (schema, req) => {
+    const note = parse(schema, req.body);
     if (!(await categories.owns(req.user.id, note.categoryId))) throw notFound('category');
-    res.status(201).json(await notes.create(req.user.id, note));
+    return note;
+  };
+  const noteId = req => parse(idSchema, req.params.id);
+
+  router.post('/notes', async (req, res) => {
+    res.status(201).json(await notes.create(req.user.id, await readNote(noteSchema, req)));
+  });
+
+  router.patch('/notes/:id', async (req, res) => {
+    res.json(await notes.update(req.user.id, noteId(req), await readNote(noteUpdateSchema, req)));
+  });
+
+  router.post('/notes/:id/trash', async (req, res) => {
+    res.json({ deletedAt: await notes.trash(req.user, noteId(req)) });
+  });
+
+  router.post('/notes/:id/restore', async (req, res) => {
+    await notes.restore(req.user, noteId(req), parse(restoreSchema, req.body));
+    res.status(204).end();
+  });
+
+  router.delete('/notes/:id', async (req, res) => {
+    await notes.destroy(req.user.id, noteId(req));
+    res.status(204).end();
+  });
+
+  router.delete('/trash', async (req, res) => {
+    await notes.emptyTrash(req.user.id);
+    res.status(204).end();
+  });
+
+  router.post('/reminders/read', async (req, res) => {
+    res.json({ readAt: await notes.markRemindersRead(req.user.id, parse(readSchema, req.body).ids) });
   });
 
   router.post('/usage', async (req, res) => {
@@ -34,7 +67,7 @@ export function workspaceRoutes({ categories, notes, usage }) {
   });
 
   const checkNote = async (req, res, next) => {
-    await notes.requireNote(req.user.id, parse(idSchema, req.params.id));
+    await notes.requireNote(req.user.id, noteId(req));
     next();
   };
   router.post('/notes/:id/voices', checkNote, express.raw({ type: () => true, limit: LIMITS.voiceBytes }), async (req, res) => {
@@ -52,7 +85,16 @@ export function workspaceRoutes({ categories, notes, usage }) {
 
   router.get('/voices/:id', async (req, res) => {
     const { mime, audio } = await notes.readVoice(req.user.id, parse(idSchema, req.params.id));
-    res.type(mime).send(audio);
+    res.type(mime).set('Accept-Ranges', 'bytes');
+    const range = req.range(audio.length); // Safari only plays audio it can ask for in parts
+    if (range?.type !== 'bytes' || range.length !== 1) return res.send(audio);
+    const [{ start, end }] = range;
+    res.status(206).set('Content-Range', `bytes ${start}-${end}/${audio.length}`).send(audio.subarray(start, end + 1));
+  });
+
+  router.delete('/voices/:id', async (req, res) => {
+    await notes.removeVoice(req.user.id, parse(idSchema, req.params.id));
+    res.status(204).end();
   });
 
   return router;

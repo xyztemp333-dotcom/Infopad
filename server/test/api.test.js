@@ -154,8 +154,8 @@ test('cross-site requests are blocked', async () => {
 });
 
 test('everything except login needs a session', async () => {
-  for (const [method, route] of [['GET', '/workspace'], ['POST', '/categories'], ['POST', '/notes'], ['GET', '/voices/x'], ['GET', '/nothing']]) {
-    assert.equal((await client()(method, route, method === 'POST' ? {} : undefined)).status, 401, route);
+  for (const [method, route] of [['GET', '/workspace'], ['POST', '/categories'], ['POST', '/notes'], ['GET', '/voices/x'], ['PATCH', '/notes/x'], ['POST', '/notes/x/trash'], ['DELETE', '/trash'], ['POST', '/reminders/read'], ['GET', '/nothing']]) {
+    assert.equal((await client()(method, route, ['POST', 'PATCH'].includes(method) ? {} : undefined)).status, 401, route);
   }
 });
 
@@ -172,6 +172,18 @@ test("one person cannot read or change another's data", async () => {
   assert.equal((await intruder('POST', '/notes', sampleNote(id))).status, 404);
   assert.equal((await intruder('PATCH', `/categories/${id}`, { parentId: null })).status, 404);
   assert.equal((await intruder('PATCH', `/categories/${theirs}`, { parentId: id })).status, 404);
+  const change = { ...sampleNote(theirs), version: null };
+  assert.equal((await intruder('PATCH', `/notes/${note.id}`, change)).status, 404);
+  assert.equal((await owner('PATCH', `/notes/${note.id}`, { ...change, categoryId: theirs })).status, 404);
+  assert.equal((await intruder('POST', `/notes/${note.id}/trash`)).status, 404);
+  assert.equal((await intruder('DELETE', `/voices/${voice.id}`)).status, 404);
+  const { id: binned } = (await owner('POST', '/notes', sampleNote(id))).data;
+  await owner('POST', `/notes/${binned}/trash`);
+  assert.equal((await intruder('POST', `/notes/${binned}/restore`, {})).status, 404);
+  assert.equal((await intruder('DELETE', `/notes/${binned}`)).status, 404);
+  await intruder('DELETE', '/trash');
+  await intruder('POST', '/reminders/read', { ids: [note.id] });
+  assert.equal((await owner('GET', '/workspace')).data.trash.length, 1);
   const seen = (await intruder('GET', '/workspace')).data;
   assert.equal(seen.notes.length, 0);
   assert.deepEqual((await owner('GET', `/voices/${voice.id}`)).data, WAV);
@@ -300,6 +312,93 @@ test('data from the SQLite version is copied once, and still opens', async () =>
   } finally {
     await stop({ ...s, schema });
   }
+});
+
+test('a saved note can be changed, and an old copy cannot overwrite it', async () => {
+  const call = await newUser('edit.check');
+  const { id } = (await call('POST', '/categories', { names: ['Work'] })).data;
+  const other = (await call('POST', '/categories', { names: ['Home'] })).data.id;
+  const note = (await call('POST', '/notes', sampleNote(id))).data;
+  const second = (await call('POST', '/notes', sampleNote(id, { title: 'Newer' }))).data;
+  const save = body => call('PATCH', `/notes/${note.id}`, { ...sampleNote(other, { title: 'Changed' }), version: 1, ...body });
+  const saved = await save({ html: '<p>ok</p><script>x()</script>' });
+  assert.equal(saved.status, 200);
+  assert.deepEqual([saved.data.version, saved.data.title, saved.data.categoryId, saved.data.html], [2, 'Changed', other, '<p>ok</p>']);
+  assert.deepEqual([(await save({ title: 'Stale' })).data.error.code, (await save({ title: 'Mine', version: null })).data.version], ['changed', 3]);
+  assert.equal((await save({ version: undefined })).status, 400);
+  const { notes } = (await call('GET', '/workspace')).data;
+  assert.deepEqual(notes.map(n => [n.id, n.title]), [[note.id, 'Mine'], [second.id, 'Newer']]); // latest change first
+  const { content } = await db.get('SELECT content FROM notes WHERE id = $1', note.id);
+  assert.ok(!content.includes('Mine'));
+});
+
+test('voice clips can be removed, and played in parts', async () => {
+  const call = await newUser('clip.check');
+  const { id } = (await call('POST', '/categories', { names: ['Audio'] })).data;
+  const note = (await call('POST', '/notes', sampleNote(id))).data;
+  const voice = (await call('POST', `/notes/${note.id}/voices`, WAV, META)).data;
+  const part = await call('GET', `/voices/${voice.id}`, undefined, { range: 'bytes=0-3' });
+  assert.deepEqual([part.status, part.data.toString(), part.headers.get('content-range')], [206, 'RIFF', `bytes 0-3/${WAV.length}`]);
+  assert.equal((await call('DELETE', `/voices/${voice.id}`)).status, 204);
+  assert.equal((await call('GET', `/voices/${voice.id}`)).status, 404);
+});
+
+test('Trash keeps deleted notes for 30 days, then they are gone for good', async () => {
+  const s = await start();
+  try {
+    const call = client(s.url);
+    await call('POST', '/auth/signup', { username: 'trash.check', mobile: '9876501234', password: PASSWORD });
+    await call('POST', '/auth/login', { username: 'trash.check', password: PASSWORD });
+    const { id } = (await call('POST', '/categories', { names: ['Trip'] })).data;
+    const make = async title => (await call('POST', '/notes', sampleNote(id, { title }))).data.id;
+    const look = async () => {
+      const { notes, trash } = (await call('GET', '/workspace')).data;
+      return [notes.map(n => n.title).sort(), trash.map(n => n.title).sort()];
+    };
+    const [a, b, c] = [await make('A'), await make('B'), await make('C')];
+    await call('POST', `/notes/${a}/voices`, WAV, META);
+    assert.equal((await call('DELETE', `/notes/${a}`)).status, 404); // must go through Trash first
+    for (const n of [a, b, c]) assert.equal((await call('POST', `/notes/${n}/trash`)).status, 200);
+    assert.equal((await call('POST', `/notes/${a}/trash`)).status, 404);
+    assert.deepEqual(await look(), [[], ['A', 'B', 'C']]);
+    assert.equal((await call('PATCH', `/notes/${a}`, { ...sampleNote(id), version: null })).status, 404);
+    assert.equal((await call('POST', `/notes/${a}/voices`, WAV, META)).status, 404);
+
+    assert.equal((await call('POST', `/notes/${b}/restore`, {})).status, 204);
+    const restored = (await call('GET', '/workspace')).data.notes[0];
+    assert.deepEqual([restored.categoryId, restored.deletedAt], [id, null]);
+
+    const age = (note, days) => s.db.run(`UPDATE notes SET deleted_at = now() - interval '${days} days' WHERE id = $1`, note);
+    await age(a, 31);
+    await age(c, 29);
+    assert.deepEqual(await look(), [['B'], ['C']]); // hidden on time, before the clean-up
+    assert.equal((await call('POST', `/notes/${a}/restore`, {})).status, 404);
+    const restarted = await createApp({ ...baseConfig, schema: s.schema });
+    await restarted.close();
+    assert.deepEqual((await s.db.all('SELECT id FROM notes WHERE id = ANY($1::uuid[]) ORDER BY id', [a, b, c])).map(n => n.id), [b, c].sort());
+    assert.equal((await s.db.get('SELECT COUNT(*)::int AS n FROM voice_clips')).n, 0);
+
+    assert.equal((await call('DELETE', `/notes/${c}`)).status, 204);
+    await call('POST', `/notes/${b}/trash`);
+    assert.equal((await call('DELETE', '/trash')).status, 204);
+    assert.deepEqual(await look(), [[], []]);
+  } finally {
+    await stop(s);
+  }
+});
+
+test('reminders are saved, marked as read, and unread again when the time changes', async () => {
+  const call = await newUser('remind.check');
+  const { id } = (await call('POST', '/categories', { names: ['Work'] })).data;
+  const remindAt = Date.now() + 3_600_000;
+  const note = (await call('POST', '/notes', sampleNote(id, { remindAt }))).data;
+  assert.deepEqual([note.remindAt, note.reminderReadAt], [remindAt, null]);
+  const { readAt } = (await call('POST', '/reminders/read', { ids: [note.id] })).data;
+  const save = async (version, at) => (await call('PATCH', `/notes/${note.id}`, { ...sampleNote(id), remindAt: at, version })).data;
+  assert.equal((await save(1, remindAt)).reminderReadAt, readAt);
+  assert.equal((await save(2, remindAt + 60_000)).reminderReadAt, null);
+  assert.equal((await save(3, null)).remindAt, null);
+  assert.equal((await call('POST', '/notes', sampleNote(id, { remindAt: 'tomorrow' }))).status, 400);
 });
 
 async function newAdmin(s = main) {
@@ -434,6 +533,26 @@ test('the dashboard shows totals, usernames and join dates, and nothing else abo
     for (const secret of ['Topsecret', 'Secret plan', 'hidden', 'example.com', '9876501234', '127.0.0.1', 'argon2id', id, note.id]) assert.ok(!everything.includes(secret), secret);
     const columns = await s.db.all("SELECT column_name AS c FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'usage_daily'", s.schema);
     assert.deepEqual(columns.map(x => x.c).sort(), ['day', 'feature', 'uses']);
+
+    // Deleted notes: an anonymous count that stays after the note is gone. Undo takes it back, restoring later does not.
+    const extra = [];
+    for (const remindAt of [null, Date.now() + 3_600_000, Date.now() - 3_600_000]) extra.push((await person('POST', '/notes', sampleNote(id, { remindAt }))).data.id);
+    const counts = async () => {
+      const { totals, deleted, reminders } = (await get('/admin/overview?days=7')).data;
+      return { notes: totals.notes, ...deleted, ...reminders };
+    };
+    assert.deepEqual(await counts(), { notes: 5, period: 0, ever: 0, inTrash: 0, set: 2, upcoming: 1 });
+    await person('POST', `/notes/${extra[0]}/trash`);
+    await person('POST', `/notes/${extra[0]}/restore`, { undo: true });
+    assert.deepEqual(await counts(), { notes: 5, period: 0, ever: 0, inTrash: 0, set: 2, upcoming: 1 });
+    for (const n of extra) await person('POST', `/notes/${n}/trash`);
+    assert.deepEqual(await counts(), { notes: 2, period: 3, ever: 3, inTrash: 3, set: 0, upcoming: 0 });
+    await person('DELETE', '/trash');
+    await s.db.run("UPDATE usage_daily SET day = day - 20 WHERE feature = 'note_deleted'");
+    assert.deepEqual(await counts(), { notes: 2, period: 0, ever: 3, inTrash: 0, set: 0, upcoming: 0 });
+    const demoNote = (await demo('GET', '/workspace')).data.notes[0];
+    await demo('POST', `/notes/${demoNote.id}/trash`);
+    assert.equal((await counts()).ever, 3);
 
     // Notes from before this was tracked are worked out at the next start.
     await s.db.run('UPDATE notes SET has_checklist = NULL, invites = NULL');

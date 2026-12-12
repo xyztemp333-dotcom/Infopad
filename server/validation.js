@@ -68,7 +68,12 @@ export const noteSchema = z.strictObject({
     email: z.string().trim().toLowerCase().max(254).regex(EMAIL_PATTERN, 'Enter a valid email to invite.'),
     role: z.enum(['edit', 'view']),
   })).max(LIMITS.collaborators),
+  remindAt: z.number().int().min(Date.UTC(2000, 0)).max(Date.UTC(2100, 0)).nullable().default(null),
 });
+/** `version` is the one being changed. null means "keep mine", whatever has been saved since. */
+export const noteUpdateSchema = noteSchema.extend({ version: z.number().int().min(1).nullable() });
+export const restoreSchema = z.strictObject({ undo: z.boolean().default(false) });
+export const readSchema = z.strictObject({ ids: z.array(z.uuid()).max(5000) });
 
 export const voiceSchema = z.strictObject({
   duration: z.number().min(0).max(LIMITS.voiceSeconds + 1, 'A voice note can be up to 5 minutes.'),

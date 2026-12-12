@@ -2,6 +2,8 @@ import { hashPassword } from './lib/crypto.js';
 
 const todo = items => '<ul class="todo">' + items.map(([text, done]) => `<li${done ? ' class="done"' : ''}>${text}</li>`).join('') + '</ul>';
 const note = (path, title, text, html = `<p>${text}</p>`) => ({ path, title, text, html });
+const HOUR = 3_600_000;
+const REMIND_IN = { 'Sprint goals': 3 * HOUR, 'Weekend plan': 26 * HOUR, 'Haldi checklist': 50 * HOUR, 'Ring ceremony': 120 * HOUR };
 const MARRIAGE = ['Personal', 'Marriage'];
 
 const NOTES = [
@@ -23,6 +25,6 @@ export async function seedDemo({ accounts, categories, notes }) {
   for (const name of ['Work', 'Personal', 'Ideas', 'Shopping', 'Finance']) await categories.ensurePath(user.id, [name]);
   for (const { path, ...rest } of [...NOTES].reverse()) {
     const { id } = await categories.ensurePath(user.id, path);
-    await notes.create(user.id, { ...rest, categoryId: id, collaborators: [] });
+    await notes.create(user.id, { ...rest, categoryId: id, collaborators: [], remindAt: REMIND_IN[rest.title] ? Date.now() + REMIND_IN[rest.title] : null });
   }
 }

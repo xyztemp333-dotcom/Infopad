@@ -32,6 +32,13 @@ export const infopadApi = createApi({
     addCategory: build.mutation({ query: names => ({ url: '/categories', method: 'POST', body: { names } }) }),
     moveCategory: build.mutation({ query: ({ id, parentId }) => ({ url: `/categories/${id}`, method: 'PATCH', body: { parentId } }) }),
     addNote: build.mutation({ query: body => ({ url: '/notes', method: 'POST', body }) }),
+    updateNote: build.mutation({ query: ({ id, ...body }) => ({ url: `/notes/${id}`, method: 'PATCH', body }) }),
+    trashNote: build.mutation({ query: id => ({ url: `/notes/${id}/trash`, method: 'POST' }) }),
+    restoreNote: build.mutation({ query: ({ id, undo }) => ({ url: `/notes/${id}/restore`, method: 'POST', body: { undo } }) }),
+    destroyNote: build.mutation({ query: id => ({ url: `/notes/${id}`, method: 'DELETE' }) }),
+    emptyTrash: build.mutation({ query: () => ({ url: '/trash', method: 'DELETE' }) }),
+    readReminders: build.mutation({ query: ids => ({ url: '/reminders/read', method: 'POST', body: { ids } }) }),
+    removeVoice: build.mutation({ query: id => ({ url: `/voices/${id}`, method: 'DELETE' }) }),
     addVoice: build.mutation({
       query: ({ noteId, blob, duration, peaks }) => ({
         url: `/notes/${noteId}/voices`, method: 'POST', body: blob,

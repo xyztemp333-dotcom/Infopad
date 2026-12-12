@@ -4,8 +4,9 @@ import { toVoiceNote } from '../lib/audio.js';
 import { useLatest } from './useLatest.js';
 
 /** Recording, adding, playing and deleting the voice notes of one note. */
-export function useVoiceNotes({ toast, onChange }) {
-  const [voices, setVoices] = useState([]);
+export function useVoiceNotes({ initial = [], toast, onChange }) {
+  // A clip has a `blob` when it was added here, and an `id` when it came from the server.
+  const [voices, setVoices] = useState(initial);
   const [seconds, setSeconds] = useState(null); // null when not recording
   const [playing, setPlaying] = useState(-1);
   const [progress, setProgress] = useState(0);
@@ -13,6 +14,7 @@ export function useVoiceNotes({ toast, onChange }) {
   const waveRef = useRef(null); // the live recording bars
   const recording = useRef(null); // { recorder, stopMeter, discard }
   const player = useRef(null);
+  const urls = useRef(new Map()); // clip key -> address of its blob
   const mounted = useRef(true);
   const changed = useLatest(onChange);
   const latest = useLatest(voices);
@@ -22,7 +24,8 @@ export function useVoiceNotes({ toast, onChange }) {
     return () => {
       mounted.current = false;
       player.current?.pause();
-      latest.current.forEach(v => URL.revokeObjectURL(v.src));
+      urls.current.forEach(url => URL.revokeObjectURL(url));
+      urls.current.clear();
       if (recording.current) {
         recording.current.discard = true;
         stop();
@@ -35,11 +38,8 @@ export function useVoiceNotes({ toast, onChange }) {
     if (latest.current.length >= LIMITS.voicesPerNote) return toast(`A note can hold ${LIMITS.voicesPerNote} voice notes.`);
     const note = await toVoiceNote(blob);
     const tooLong = note.duration > LIMITS.voiceSeconds + 1;
-    if (!mounted.current || tooLong) {
-      URL.revokeObjectURL(note.src);
-      return tooLong && toast('A voice note can be up to 5 minutes.');
-    }
-    setVoices(list => [...list, { ...note, at: Date.now() }]);
+    if (!mounted.current || tooLong) return tooLong && toast('A voice note can be up to 5 minutes.');
+    setVoices(list => [...list, { ...note, key: crypto.randomUUID() }]);
     changed.current();
     toast('Voice note added');
   }
@@ -93,7 +93,7 @@ export function useVoiceNotes({ toast, onChange }) {
       };
       recorder.start();
     } catch {
-      toast('The microphone is blocked in this preview, so pick an audio file instead.');
+      toast('The microphone is blocked, so pick an audio file instead.');
       fileRef.current?.click();
     }
   }
@@ -118,25 +118,32 @@ export function useVoiceNotes({ toast, onChange }) {
     setProgress(0);
   }
 
+  function addressOf({ key, id, blob }) {
+    if (!blob) return `/api/voices/${id}`;
+    if (!urls.current.has(key)) urls.current.set(key, URL.createObjectURL(blob));
+    return urls.current.get(key);
+  }
+
   function togglePlay(i) {
     const again = playing === i;
     silence();
     if (again) return;
-    const audio = new Audio(voices[i].src);
+    const audio = new Audio(addressOf(voices[i]));
     player.current = audio;
     setPlaying(i);
-    audio.ontimeupdate = () => player.current === audio && setProgress(audio.duration ? audio.currentTime / audio.duration : 0);
+    // Recordings often do not say how long they are, so the length measured when they were added is used.
+    const length = () => (audio.duration && Number.isFinite(audio.duration) ? audio.duration : voices[i].duration);
+    audio.ontimeupdate = () => player.current === audio && setProgress(length() ? audio.currentTime / length() : 0);
     audio.onended = silence;
     audio.play().catch(() => {
       if (player.current !== audio) return;
       silence();
-      toast('This browser blocked playback.');
+      toast('That voice note could not be played.');
     });
   }
 
   function remove(i) {
     silence();
-    URL.revokeObjectURL(voices[i].src);
     setVoices(list => list.filter((v, k) => k !== i));
     changed.current();
   }

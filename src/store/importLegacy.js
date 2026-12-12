@@ -36,8 +36,9 @@ export const importLegacy = user => async (dispatch, getState) => {
     let moved = 0;
     for (const n of [...mine].reverse()) {
       const { path } = await dispatch(ensureCategory(n.c));
-      const failed = await dispatch(saveNote({
+      const { failed } = await dispatch(saveNote({
         category: path, title: n.t, text: n.b, html: n.html || '',
+        remindAt: null,
         collaborators: (n.collab || []).map(c => ({ email: c.m, role: c.r })),
         voices: (n.voices || []).map(v => ({ blob: toBlob(v.src), duration: v.dur, peaks: v.peaks })),
       }));

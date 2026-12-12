@@ -67,6 +67,13 @@ There is exactly one super admin, and it is not a normal account. It signs in at
 
 The dashboard is read-only. It shows usernames and join dates, and totals for users, notes, feature use and sharing. It cannot show what is in anybody's notes. The demo account is left out. Gmail drafts and copied note text are counted from the day this was added.
 
+## Notes: saving, Trash and reminders
+
+- Notes save by themselves two seconds after you stop typing, once a category is chosen. Save note saves at once. If the same note was changed on another device, you choose which version to keep.
+- Deleted notes go to Trash for 30 days. The server removes older ones when it starts and every hour.
+- The super admin sees how many notes were deleted, as an anonymous daily count that stays after the notes are gone. Undo straight after deleting takes it back.
+- Search runs in the browser, because the server only has encrypted text.
+
 ## Structure
 
 ```
@@ -112,13 +119,14 @@ legacy/                 the single-page version this was converted from. Safe to
 - The server listens only on this computer. To put it online, run it behind an HTTPS proxy and set `APP_ORIGIN` to the https address, which also makes cookies HTTPS-only. If the database is on another machine, the connection must use a valid TLS certificate.
 
 - The super admin has its own cookie and session, so no normal login can open the dashboard. The session ends after 30 minutes without activity or 8 hours in total. "Remember this device" stores a random device token in an HttpOnly cookie for 30 days, never the password.
-- For the dashboard, the database stores two readable facts about each note: whether it has a checklist, and how many people were invited. Gmail and copy counts are daily totals without a name.
+- For the dashboard, the database stores three readable facts about each note: whether it has a checklist, how many people were invited, and its reminder time. Gmail and copy counts are daily totals without a name.
 
 ## Not there yet
 
-- Password change and reset, deleting or exporting an account, and opening, editing or deleting a saved note.
+- Password change and reset, deleting or exporting an account, and deleting a category.
 - Collaborators are saved with a note but cannot open it, and no email is sent.
-- Reminders and the overview's checklist points are sample data. The search box does not search.
+- The overview's checklist points are sample data.
+- Reminders alert you while InfoPad is open in the browser. There is no email or phone notification when it is closed.
 
 ## Design documents
 

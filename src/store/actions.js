@@ -32,15 +32,76 @@ export const moveCategory = (src, dst) => async (dispatch, getState) => {
   return true;
 };
 
-/** Saves the note, then its voice clips. Returns how many clips could not be saved. */
-export const saveNote = ({ category, voices, ...content }) => async (dispatch, getState) => {
-  const categoryId = getCategory(selectCats(getState()), category).id;
-  const note = await send(dispatch, 'addNote', { ...content, categoryId });
-  const results = [];
-  for (const { blob, duration, peaks } of voices) {
-    results.push(await send(dispatch, 'addVoice', { noteId: note.id, blob, duration, peaks }).catch(() => null));
+/**
+ * Saves a new note, or changes the one with `id`. Then uploads voice clips that have no id yet, and removes `removedVoices`.
+ * `categoryId` is used when no `category` path is given. `version` is the saved version this was based on, null overwrites whatever is there.
+ * Returns { note, uploaded: [{ key, id }], failed }, where failed is how many clips could not be uploaded.
+ */
+export const saveNote = ({ id, version, category, categoryId, voices, removedVoices = [], ...content }) => async (dispatch, getState) => {
+  const body = { ...content, categoryId: getCategory(selectCats(getState()), category)?.id ?? categoryId };
+  const saved = id ? await send(dispatch, 'updateNote', { ...body, id, version }) : await send(dispatch, 'addNote', body);
+  dispatch(patch(draft => {
+    const i = draft.notes.findIndex(n => n.id === saved.id);
+    const [before] = i < 0 ? [] : draft.notes.splice(i, 1);
+    draft.notes.unshift({ ...saved, voices: before?.voices ?? [] });
+  }));
+
+  const changeVoices = change => dispatch(patch(draft => {
+    const note = draft.notes.find(n => n.id === saved.id);
+    if (note) note.voices = change(note.voices);
+  }));
+  const uploaded = [];
+  let failed = 0;
+  for (const { key, blob, duration, peaks } of voices.filter(v => !v.id)) {
+    try {
+      const clip = await send(dispatch, 'addVoice', { noteId: saved.id, blob, duration, peaks });
+      uploaded.push({ key, id: clip.id });
+      changeVoices(list => [...list, clip]);
+    } catch {
+      failed++;
+    }
   }
-  const saved = results.filter(Boolean);
-  dispatch(patch(draft => { draft.notes.unshift({ ...note, voices: saved }); }));
-  return results.length - saved.length;
+  for (const voiceId of removedVoices) {
+    await send(dispatch, 'removeVoice', voiceId).then(() => changeVoices(list => list.filter(v => v.id !== voiceId)), () => {});
+  }
+  return { note: saved, uploaded, failed };
 };
+
+/** Moves it to Trash. */
+export const trashNote = id => async dispatch => {
+  const { deletedAt } = await send(dispatch, 'trashNote', id);
+  dispatch(patch(draft => {
+    const i = draft.notes.findIndex(n => n.id === id);
+    if (i >= 0) draft.trash.unshift({ ...draft.notes.splice(i, 1)[0], deletedAt });
+  }));
+};
+
+/** `undo` is for straight after deleting. */
+export const restoreNote = (id, undo = false) => async dispatch => {
+  await send(dispatch, 'restoreNote', { id, undo });
+  dispatch(patch(draft => {
+    const i = draft.trash.findIndex(n => n.id === id);
+    if (i < 0) return;
+    draft.notes.push({ ...draft.trash.splice(i, 1)[0], deletedAt: null });
+    draft.notes.sort((a, b) => b.updatedAt - a.updatedAt);
+  }));
+};
+
+/** Deletes one note in Trash for good. */
+export const destroyNote = id => async dispatch => {
+  await send(dispatch, 'destroyNote', id);
+  dispatch(patch(draft => { draft.trash = draft.trash.filter(n => n.id !== id); }));
+};
+
+export const emptyTrash = () => async dispatch => {
+  await send(dispatch, 'emptyTrash');
+  dispatch(patch(draft => { draft.trash = []; }));
+};
+
+export const readReminders = ids => async dispatch => {
+  const { readAt } = await send(dispatch, 'readReminders', ids);
+  dispatch(patch(draft => draft.notes.forEach(n => { if (ids.includes(n.id)) n.reminderReadAt = readAt; })));
+};
+
+/** Gets everything from the server again. */
+export const reloadWorkspace = () => dispatch => dispatch(infopadApi.endpoints.workspace.initiate(undefined, { subscribe: false, forceRefetch: true })).unwrap();

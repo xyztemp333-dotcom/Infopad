@@ -2,6 +2,8 @@
 
 export const MAX_DEPTH = 3;
 export const PALETTE_SIZE = 7;
+/** Notes stay in Trash this long, then they are deleted for good. */
+export const TRASH_DAYS = 30;
 export const LIMITS = {
   title: 200,
   text: 200_000,

@@ -64,7 +64,7 @@ export default function AdminDashboard({ remembered, onEnded }) {
 }
 
 function Numbers({ data, stale }) {
-  const { totals, active, features, sharing, newUsers, newNotes, signIns } = data;
+  const { totals, active, features, sharing, deleted, reminders, newUsers, newNotes, signIns } = data;
   const added = list => `+${number(sum(list))} in the period`;
   return (
     <div className={stale ? 'stale' : undefined} aria-busy={stale}>
@@ -74,6 +74,8 @@ function Numbers({ data, stale }) {
         <Stat label="Notes" value={totals.notes} note={added(newNotes)} />
         <Stat label="Categories" value={totals.categories} note="Including sub-categories" />
         <Stat label="Voice clips" value={totals.voices} note="Across all notes" />
+        <Stat label="Deleted notes" value={deleted.period} note={`${number(deleted.ever)} all time · ${number(deleted.inTrash)} in Trash now`} />
+        <Stat label="Reminders set" value={reminders.set} note={`${number(reminders.upcoming)} still to come`} />
       </div>
       <div className="sagrid2">
         <DayChart title="New users per day" unit={['new user', 'new users']} days={newUsers} />
@@ -102,8 +104,8 @@ function Numbers({ data, stale }) {
         <UsersPanel />
         <section className="panel">
           <h3>Data on this dashboard</h3>
-          <Facts title="Available" kind="yes" items={['Usernames and join dates', 'Notes, categories and voice clip counts', 'Feature use and sharing totals']} />
-          <Facts title="Not yet available" kind="wait" items={['Reminders (sample data for now)']} />
+          <Facts title="Available" kind="yes" items={['Usernames and join dates', 'Notes, categories and voice clip counts', 'Feature use and sharing totals', 'Deleted notes (count only) and reminders set']} />
+          <Facts title="Not yet available" kind="wait" items={['Reminder alerts while InfoPad is closed']} />
           <Facts title="Never shown" kind="no" items={['Note titles or text', 'Passwords', 'Mobile numbers and emails', 'Voice recordings']} />
         </section>
       </div>
