@@ -14,7 +14,7 @@ try {
   ensureEnvFile();
   if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
   if (!process.env.DATABASE_URL) throw new Error('InfoPad needs its PostgreSQL database first. Run this once:\n\n  node --run db:create\n');
-  const ports = [process.env.API_PORT || 3001, ...(process.argv.includes('--dev') ? [5173] : [])];
+  const ports = [process.env.PORT || process.env.API_PORT || 3001, ...(process.argv.includes('--dev') ? [5173] : [])];
   for (const port of ports) {
     if (await inUse(port)) throw new Error(`InfoPad is already running in another terminal (port ${port} is in use).\nPress Ctrl+C there, then run this again.\n`);
   }
