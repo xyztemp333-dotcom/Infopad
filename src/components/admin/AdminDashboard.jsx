@@ -109,7 +109,7 @@ function Numbers({ data, stale }) {
           <Facts title="Never shown" kind="no" items={['Note titles or text', 'Passwords', 'Mobile numbers and emails', 'Voice recordings']} />
         </section>
       </div>
-      <section className="panel" style={{ marginTop: 16 }}>
+      <section className="panel" style={{ marginTop: 'var(--gap)' }}>
         <h3>Recent super admin sign-ins</h3>
         {signIns.map(({ at, result }, i) => (
           <div className="salog" key={`${at}-${i}`}><span>{when(at)}</span><span className={['failed', 'paused'].includes(result) ? 'bad' : undefined}>{RESULTS[result]}</span></div>

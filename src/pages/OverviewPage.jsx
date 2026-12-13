@@ -1,19 +1,21 @@
-import { useDispatch, useSelector } from 'react-redux';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
+import ChecklistPanel from '../components/ChecklistPanel.jsx';
 import Icon from '../components/Icon.jsx';
 import NoteCard from '../components/NoteCard.jsx';
 import { useNow } from '../hooks/useNow.js';
 import { useWorkspace } from '../hooks/useWorkspace.js';
 import { boardUrl, childrenOf, colorOf, countNotes, display, topLevel } from '../lib/categories.js';
+import { pointsOf } from '../lib/notes.js';
+import { count } from '../lib/text.js';
 import { overdue, reminderTime, upcoming } from '../lib/reminders.js';
-import { checkToggled } from '../store/uiSlice.js';
 
 const Stat = ({ label, value, note }) => <div className="stat"><div className="l">{label}</div><div className="v">{value}</div><div className="s">{note}</div></div>;
 
 export default function OverviewPage() {
   const { user, cats, notes } = useWorkspace();
-  const dispatch = useDispatch();
-  const checks = useSelector(state => state.ui.checks);
+  const checklists = useMemo(() => notes.map(note => ({ note, points: pointsOf(note) })).filter(c => c.points.length), [notes]);
+  const points = checklists.flatMap(c => c.points);
   const tops = topLevel(cats).map(({ path }) => ({ path, count: countNotes(notes, path), subs: childrenOf(cats, path).length }));
   const biggest = Math.max(1, ...tops.map(c => c.count));
   const subs = cats.length - tops.length;
@@ -25,12 +27,11 @@ export default function OverviewPage() {
   return (
     <div className="band" id="ov" style={{ paddingTop: 28 }}>
       <h1 style={{ fontSize: 'clamp(28px,3.4vw,40px)' }}>Hi {user}, here's your overview</h1>
-      <p className="sample">Checklist points are sample data for now.</p>
       <div className="grid4">
         <Stat label="Total notes" value={notes.length} note={'All written by you'} />
-        <Stat label="Categories" value={tops.length} note={subs ? `plus ${subs} sub-categories` : tops.length ? 'Ready to use' : 'Create one from New note'} />
+        <Stat label="Categories" value={tops.length} note={subs ? `plus ${count(subs, 'sub-category', 'sub-categories')}` : tops.length ? 'Ready to use' : 'Create one from New note'} />
         <Stat label="Upcoming reminders" value={next.length} note={late.length ? `${late.length} overdue` : next.length ? `Next: ${reminderTime(next[0].remindAt, now)}` : 'Add one from any note'} />
-        <Stat label="Open checklist points" value={checks.filter(c => !c[1]).length} note={`of ${checks.length} total`} />
+        <Stat label="Open checklist points" value={points.filter(p => !p.done).length} note={points.length ? `of ${points.length} total` : 'Add a checklist in any note'} />
       </div>
       <div className="grid3">
         <section className="panel">
@@ -38,7 +39,7 @@ export default function OverviewPage() {
           {tops.length ? tops.map(c => (
             <div key={c.path}>
               <Link className="row catrow" to={boardUrl(c.path)}>
-                <span>{c.path}{c.subs > 0 && <> <span className="sample">· {c.subs} sub</span></>}</span><span className="sample">{c.count} notes</span>
+                <span>{c.path}{c.subs > 0 && <> <span className="sample">· {c.subs} sub</span></>}</span><span className="sample">{count(c.count, 'note')}</span>
               </Link>
               <div className="bar"><i style={{ width: `${(c.count / biggest) * 100}%`, background: colorOf(cats, c.path) }} /></div>
             </div>
@@ -52,12 +53,7 @@ export default function OverviewPage() {
             </Link>
           )) : <p className="sample">No reminders yet. Open a note and pick a date and time.</p>}
         </section>
-        <section className="panel">
-          <h3>Checklist points</h3>
-          {checks.map(([text, done], i) => (
-            <label key={text} className={done ? 'ck done' : 'ck'}><input type="checkbox" checked={done} onChange={() => dispatch(checkToggled(i))} /><span>{text}</span></label>
-          ))}
-        </section>
+        <ChecklistPanel checklists={checklists} />
       </div>
       <h3 style={{ fontSize: 20, marginTop: 32 }}>Recent notes</h3>
       <div className="recent">

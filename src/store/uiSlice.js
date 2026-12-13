@@ -1,13 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { ancestorAt, depth } from '../lib/categories.js';
-import { CHECKS } from '../lib/sampleData.js';
 import { infopadApi } from './api.js';
 
 const initialState = {
   open: {}, // expanded categories, as { [path]: true }
   adding: null, // parent path of the open name box, '' for a main category, null when closed
   lastMove: null, // { from, to } of the latest category move, so open pages can follow it
-  checks: CHECKS, // sample checklist on the overview
 };
 
 /** Interface state that several screens share. */
@@ -36,14 +34,11 @@ const uiSlice = createSlice({
     categoryMoved(state, { payload: move }) {
       state.lastMove = move;
     },
-    checkToggled(state, { payload: i }) {
-      state.checks[i][1] = !state.checks[i][1];
-    },
   },
   extraReducers: builder => builder
     .addMatcher(infopadApi.endpoints.login.matchFulfilled, () => initialState)
     .addMatcher(infopadApi.endpoints.logout.matchFulfilled, () => initialState),
 });
 
-export const { expanded, revealed, toggled, addingStarted, addingStopped, categoryMoved, checkToggled } = uiSlice.actions;
+export const { expanded, revealed, toggled, addingStarted, addingStopped, categoryMoved } = uiSlice.actions;
 export default uiSlice.reducer;

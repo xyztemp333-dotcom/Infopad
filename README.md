@@ -125,7 +125,6 @@ legacy/                 the single-page version this was converted from. Safe to
 
 - Password change and reset, deleting or exporting an account, and deleting a category.
 - Collaborators are saved with a note but cannot open it, and no email is sent.
-- The overview's checklist points are sample data.
 - Reminders alert you while InfoPad is open in the browser. There is no email or phone notification when it is closed.
 
 ## Design documents

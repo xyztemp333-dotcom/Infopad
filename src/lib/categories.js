@@ -31,7 +31,8 @@ export function colorsOf(cats, p) {
 export const colorOf = (cats, p) => colorsOf(cats, p)[0];
 export function tintOf(cats, p) {
   const strength = [62, 48, 36][Math.min(depth(p), 3) - 1];
-  return `color-mix(in srgb, ${colorsOf(cats, p)[1]} ${strength}%, transparent)`;
+  const [color, tint] = colorsOf(cats, p);
+  return `light-dark(color-mix(in srgb, ${tint} ${strength}%, transparent), color-mix(in srgb, ${color} ${strength / 2}%, #14161f))`; // dark enough for white text
 }
 
 export const notesUnder = (notes, p) => notes.filter(n => isUnder(n.category, p));

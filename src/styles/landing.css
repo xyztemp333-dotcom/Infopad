@@ -8,32 +8,31 @@
 .logo:hover{text-decoration:none}
 .logo i{width:22px;height:22px;border-radius:6px;background:#ffd84d;display:grid;place-items:center}
 /* hero */
-.hero{text-align:center;padding:clamp(56px,9vw,104px) 0 0;overflow:hidden}
+.hero{text-align:center;padding:clamp(48px,6vw,80px) 0 clamp(32px,4.5vw,64px);overflow:hidden}
 .eyebrow{font-size:clamp(19px,2vw,24px);font-weight:600;color:var(--ink)}
 .hero h1{font-size:clamp(40px,7vw,80px);margin:10px auto 0;max-width:900px}
 .hero p.lead{font-size:clamp(19px,2vw,24px);line-height:1.35;color:var(--mute);max-width:680px;margin:18px auto 0;letter-spacing:-.015em}
 .hero .cta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 28px;margin-top:30px}
 .hero .cta a.more{font-size:19px}
 /* app preview */
-.shot{margin:clamp(40px,6vw,72px) auto 0;max-width:980px;border-radius:22px 22px 0 0;background:var(--card);border:1px solid var(--line);border-bottom:0;box-shadow:0 -2px 60px rgba(0,0,0,.08);display:grid;grid-template-columns:190px minmax(0,1fr);text-align:left;height:clamp(320px,44vw,460px);overflow:hidden}
+.shot{margin:clamp(36px,4vw,56px) auto 0;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 -2px 60px rgba(0,0,0,.08);display:grid;grid-template-columns:220px minmax(0,1fr);text-align:left;overflow:hidden}
 .rail{background:var(--alt);padding:22px 14px;display:flex;flex-direction:column;gap:2px;font-size:14px;border-right:1px solid var(--line)}
 .rail b{font-size:12px;color:var(--mute);font-weight:600;padding:12px 10px 6px}
 .rail span{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px}
 .rail span.on{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:500}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .rail em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px}
-.board{padding:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-content:start}
+.board{padding:var(--in);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-content:start}
 .board h3{grid-column:1/-1;font-size:24px}
 .pn{border-radius:6px 6px 6px 20px;padding:16px;color:var(--ink);border:1px solid var(--gb);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);min-height:150px;box-shadow:0 1px 1px rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.06);font-size:14px;line-height:1.45}
 .pn small{display:block;font-size:11px;font-weight:600;opacity:.65;letter-spacing:0}
 .pn b{display:block;font-size:16px;margin:4px 0 6px;letter-spacing:-.01em}
 .ck2{display:flex;gap:8px;align-items:center}
-.tag{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.75);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;margin-top:8px;white-space:nowrap}
+.tag{display:inline-flex;gap:6px;align-items:center;background:var(--g2);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;margin-top:8px;white-space:nowrap}
 /* tiles */
-.tiles{padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1440px;margin:0 auto}
+.tiles{padding:0 var(--side);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);max-width:var(--page);margin:0 auto}
 .tile{background:var(--alt);border-radius:28px;padding:clamp(32px,4vw,48px) clamp(22px,4vw,44px);text-align:center;overflow:hidden;display:flex;flex-direction:column}
 .tile.wide{grid-column:1/-1}
-.tile{justify-content:center}
 .tile.dark{background:#000;color:#f5f5f7}.tile.dark .sub{color:#a1a1a6}
 .tile h2{font-size:clamp(32px,4.4vw,48px)}
 .tile .sub{font-size:clamp(17px,1.8vw,21px);color:var(--mute);margin:10px auto 0;max-width:460px;line-height:1.38}
@@ -53,7 +52,7 @@
 .nums strong{display:block;font-size:clamp(30px,4vw,44px);font-weight:600;letter-spacing:-.03em}
 .nums span{font-size:13px;color:#a1a1a6}
 /* steps */
-.how{text-align:center;padding:clamp(72px,10vw,120px) 0}
+.how{text-align:center;padding:clamp(56px,7vw,96px) 0}
 .how h2{font-size:clamp(32px,4.4vw,48px)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:56px}
 .steps div{display:flex;flex-direction:column;align-items:center;gap:10px}

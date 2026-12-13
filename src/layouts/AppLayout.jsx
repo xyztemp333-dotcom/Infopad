@@ -21,7 +21,7 @@ export default function AppLayout({ user }) {
 function Frame({ user }) {
   const { pathname } = useLocation();
   const writing = pathname === '/new-note';
-  const onePage = writing || pathname === '/trash' || pathname.startsWith('/note/'); // phones leave out the categories here
+  const onePage = writing || pathname.startsWith('/note/'); // phones leave out the sidebar here
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const toast = useToast();

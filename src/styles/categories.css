@@ -34,13 +34,12 @@
 .bact{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .ring{display:inline-flex;align-items:center;gap:6px;color:var(--cat,var(--act));font-size:13px}.ring b{color:var(--ink);font-weight:600}
 .smart{margin:0 0 20px;padding:16px 18px;border-radius:18px;background:light-dark(#f4f0ff,#221b33);border:1px dashed light-dark(#cdbdfa,#4b3b78)}
-#editor .smart{margin:16px 0 0;max-width:720px}
+#editor .smart{margin:16px 0 0}
 .smart p{margin:0 0 10px;font-size:15px}.smart div{display:flex;flex-wrap:wrap;gap:8px}
 .chip2.add{border-style:dashed}.chip2.add .plus{width:18px;height:18px;font-size:13px}
 .chip2.added{border-color:var(--ok);color:var(--ok);border-style:solid;animation:boing .35s cubic-bezier(.3,1.8,.5,1)}
-.cgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.cgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip2.sub{min-height:34px;font-size:14px;background:var(--soft);border-color:transparent}
-.chips2{flex-direction:column;align-items:flex-start;gap:10px}
 .cols{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;align-items:flex-start}
 .col{flex:0 0 280px;scroll-snap-align:start;background:var(--alt);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;animation:pop-in .3s ease both}
 .col header{display:flex;align-items:center;gap:8px}

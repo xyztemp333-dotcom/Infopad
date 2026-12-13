@@ -1,7 +1,9 @@
 import { checkMove, getCategory, segments } from '../lib/categories.js';
+import { withPoint } from '../lib/notes.js';
 import { infopadApi } from './api.js';
 import { selectCats } from './selectors.js';
 import { categoryMoved, expanded } from './uiSlice.js';
+import { savesDone, trackSave } from './unsaved.js';
 
 /* Changes to categories and notes. Each one saves to the server first, then updates the store.
    They throw when saving fails: show errorMessage(error). */
@@ -67,6 +69,26 @@ export const saveNote = ({ id, version, category, categoryId, voices, removedVoi
   return { note: saved, uploaded, failed };
 };
 
+let ticking = Promise.resolve();
+/** Ticks one checklist point without opening its note. Ticks are saved one after another, each on top of the last. */
+export const tickPoint = (id, index, text, done) => (dispatch, getState) => {
+  const before = Promise.all([savesDone(), ticking]);
+  const save = before.then(async () => {
+    const note = infopadApi.endpoints.workspace.select()(getState()).data?.notes.find(n => n.id === id);
+    const html = note && withPoint(note, index, text, done);
+    if (!html) return reload(dispatch);
+    const { version, categoryId, title, text: body, collaborators, remindAt } = note;
+    try {
+      await dispatch(saveNote({ id, version, categoryId, title, text: body, html, collaborators, remindAt, voices: [] }));
+    } catch (error) {
+      if (['changed', 'not_found'].includes(error?.data?.error?.code)) await reload(dispatch).catch(() => {}); // show what is there now
+      throw error;
+    }
+  });
+  ticking = save.catch(() => {});
+  return trackSave(save);
+};
+
 /** Moves it to Trash. */
 export const trashNote = id => async dispatch => {
   const { deletedAt } = await send(dispatch, 'trashNote', id);
@@ -103,5 +125,6 @@ export const readReminders = ids => async dispatch => {
   dispatch(patch(draft => draft.notes.forEach(n => { if (ids.includes(n.id)) n.reminderReadAt = readAt; })));
 };
 
+const reload = dispatch => dispatch(infopadApi.endpoints.workspace.initiate(undefined, { subscribe: false, forceRefetch: true })).unwrap();
 /** Gets everything from the server again. */
-export const reloadWorkspace = () => dispatch => dispatch(infopadApi.endpoints.workspace.initiate(undefined, { subscribe: false, forceRefetch: true })).unwrap();
+export const reloadWorkspace = () => reload;

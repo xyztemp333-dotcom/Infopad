@@ -196,7 +196,6 @@ function Editor({ note, onReload }) {
             {collaborators.length > 4 && <span className="av more">+{collaborators.length - 4}</span>}
           </span>
           <button className="btn ghost" type="button" ref={shareRef} onClick={openShare}><Icon name="share" />Share</button>
-          <button className="btn" type="button" onClick={save} disabled={saving}>{saving ? 'Saving' : 'Save note'}</button>
         </div>
         <h1 id="edt" style={{ fontSize: 'clamp(28px,3.4vw,40px)', margin: '8px 0 24px' }}>{isSaved ? 'Edit note' : 'New note'}</h1>
         <CategoryPicker ref={pickerRef} value={category} onSelect={select} onClear={() => setCategory(null)} />

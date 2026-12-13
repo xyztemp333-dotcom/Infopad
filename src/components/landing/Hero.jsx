@@ -1,7 +1,7 @@
 import Icon from '../Icon.jsx';
 
 const RAIL = [['#8e8e93', 'All notes', 48], ['#0a66e8', 'Work', 18], ['#f5a623', 'Personal', 12], ['#a259e6', 'Ideas', 9], ['#34a853', 'Shopping', 5], ['#e8467c', 'Finance', 4]];
-const tint = c => ({ background: `color-mix(in srgb,${c} 62%,transparent)` });
+const tint = c => ({ background: `light-dark(color-mix(in srgb,${c} 62%,transparent),color-mix(in srgb,${c} 24%,#14161f))` });
 
 const Note = ({ color, category, title, children }) => (
   <div className="pn" style={tint(color)}><small>{category}</small><b>{title}</b>{children}</div>

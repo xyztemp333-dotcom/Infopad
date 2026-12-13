@@ -75,7 +75,7 @@ export default function ShareDialog({ note, owner, collaborators, onCollaborator
         <section>
           <h3>Collaborators</h3>
           <div className="srow">
-            <input className="sin" type="email" placeholder="Add people by email" aria-label="Collaborator email" style={{ flex: 1 }} value={email}
+            <input className="sin" type="email" placeholder="Add people by email" aria-label="Collaborator email" style={{ flex: '1 1 220px', width: 'auto' }} value={email}
               onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); invite(); } }} />
             <select className="sin" aria-label="Access" style={{ flex: 'none', width: 'auto' }} value={role} onChange={e => setRole(e.target.value)}>
               <option value="edit">Can edit</option><option value="view">Can view</option>

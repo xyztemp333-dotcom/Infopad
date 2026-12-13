@@ -1,0 +1,63 @@
+/* phones and small tablets. Imported last, so it wins. Controls are at least 40px, and fields 16px so iPhones do not zoom in. */
+.sidetoggle{display:none}
+.cattip{margin:8px 0 0}
+.tag{white-space:normal}
+select{font:inherit;font-size:16px}
+@media(hover:none){
+.sidetip,.bubble{display:none} /* dragging needs a mouse, and phones show their own menu above selected text */
+.ti a,.sidelink{min-height:44px}
+.addsub,.sidehead button{width:40px;height:40px}.car{width:32px;height:40px}
+.chip2,.chip2.sub{min-height:44px}.btn.sm,.ndel,.vdel{min-height:44px}.ndel,.vdel{min-width:44px}
+.mini{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:14px}
+.lnk,.pw button,.toast button{min-height:44px;padding-left:10px;padding-right:10px}
+.adder input{height:44px;font-size:16px}
+.ck{min-height:44px}.ck input,.remember input{width:24px;height:24px}.remember{min-height:44px}
+.cl>a,.bc a,.under a,.card p>a,.selcat a{display:inline-flex;align-items:center;min-height:40px}
+.sres li:not(.sh){padding:12px 10px}
+.admin .seg button{min-height:44px}.logo,.cn{min-height:44px}
+.search input{height:100%}
+.clist select{height:44px}
+.catrow{min-height:40px;align-items:center}
+}
+@media(max-width:820px){
+.shell.one .side{display:none}
+.side{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;margin-top:12px;border-radius:18px}
+.side .sidelink{flex:1 1 auto;justify-content:center;gap:8px;font-size:15px}.sidelink .sample{margin:0;padding:0}
+.sidetoggle{display:flex;border:0;background:none;cursor:pointer}
+.sidetoggle svg{transition:transform .2s}.side.open .sidetoggle{background:var(--soft)}.side.open .sidetoggle svg{transform:rotate(90deg)}
+.sidehead,.side .tree,.sidetip{flex:1 1 100%}.sidehead{margin:4px 0 0}
+.side:not(.open) :is(.sidehead,#tree,.sidetip){display:none}
+#app .band{padding-top:18px!important;padding-bottom:40px}
+}
+@media(max-width:700px){
+.gnav .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:4px;gap:0 16px}
+.gnav .links{order:3;flex:1 1 100%;justify-content:space-between;gap:0;margin:0 -8px}
+.gnav .links a{min-height:44px;padding:0 clamp(4px,2vw,12px);font-size:clamp(12px,3.7vw,14px);letter-spacing:-.01em;white-space:nowrap}
+footer .wrap{flex-direction:column}footer a:not(.yr){display:inline-flex;align-items:center;min-height:44px;margin:0 20px 0 0;font-size:14px}
+}
+@media(max-width:600px){
+.hero h1{font-size:clamp(34px,10.5vw,44px)}
+.tile{border-radius:24px;padding:32px 18px}
+.board .pn{padding:12px;min-height:130px}
+.grid4,.grid5{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+.stat{padding:14px}.stat .l,.stat .s{font-size:13px}
+.recent{grid-template-columns:minmax(0,1fr);gap:12px}.recent article{min-height:0}
+.col{flex-basis:min(280px,84vw)}
+.bact{width:100%}.bact .btn{flex:1 1 auto}
+.empty-b{padding:28px 18px}
+/* editor: the note itself comes sooner */
+.catbox.chosen :is(.mycats,.cattip){display:none}
+.edhead{gap:4px 8px}.edhead>.sample{order:9;flex-basis:100%;margin:0}.edhead>.btn{margin-left:auto}.edhead:has(.av)>.btn{margin-left:8px}.edhead:has(.av)>.avs{margin-left:auto}
+.remrow{margin-top:16px}.remrow .lab{flex-basis:100%}.remrow input{flex:1 1 200px}
+.pad{margin-top:18px;border-radius:22px;padding:20px 16px 16px}.rte{min-height:220px}
+.srow .btn,.srow a.btn{flex:1 1 auto}
+.clist li{flex-wrap:wrap}.cm{flex:1 1 150px}
+.tr .acts,.tr .acts .btn{flex:1 1 auto}
+.salog{flex-wrap:wrap;gap:2px 12px}
+/* above the Save bar it would cover the buttons */
+.toast{top:12px;bottom:auto}
+}
+@media(max-width:350px){.appbar:has(.bell) .logo{font-size:0}.side .sidelink{padding:0 6px;gap:6px;font-size:14px}}
+/* tablets: one header row, and the four totals side by side */
+@media(min-width:601px) and (max-width:820px){.appbar{flex-wrap:nowrap;gap:8px}.appbar .sbox{flex:0 1 280px}.appbar .search{width:100%}.appbar .wide{display:none}.appbar .btn{flex:none}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}.stat{padding:14px}}

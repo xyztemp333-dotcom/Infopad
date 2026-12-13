@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router';
 import { useWorkspace } from '../../hooks/useWorkspace.js';
 import { boardUrl, countNotes, display } from '../../lib/categories.js';
 import { excerpt, search } from '../../lib/search.js';
+import { count } from '../../lib/text.js';
 import Icon from '../Icon.jsx';
 import Marked from '../Marked.jsx';
 
+const hasKeyboard = !window.matchMedia('(hover:none)').matches;
 const isTyping = el => el.closest?.('input,textarea,select,[contenteditable="true"]');
 
 /** Searches every note and category while you type. It runs here, because the server only has encrypted text. */
@@ -84,7 +86,7 @@ export default function GlobalSearch() {
     <div className="sbox" ref={boxRef}>
       <label className="search">
         <Icon name="search" />
-        <input ref={inputRef} type="search" placeholder="Search everything ( / )" aria-label="Search notes and categories" autoComplete="off" spellCheck={false} maxLength={100}
+        <input ref={inputRef} type="search" placeholder={hasKeyboard ? 'Search everything ( / )' : 'Search everything'} aria-label="Search notes and categories" autoComplete="off" spellCheck={false} maxLength={100}
           role="combobox" aria-expanded={!!shown} aria-controls="sres" aria-autocomplete="list" aria-activedescendant={shown && active >= 0 ? `sr${active}` : undefined}
           value={text} onChange={e => { setText(e.target.value); setOpen(true); setActive(-1); }} onFocus={() => setOpen(true)} onKeyDown={onKeyDown} />
       </label>
@@ -102,7 +104,7 @@ export default function GlobalSearch() {
             {categoryRows.length > 0 && (
               <ul role="group" aria-label="Categories">
                 <li className="sh" role="presentation">Categories</li>
-                {categoryRows.map(o => row(o, <><b><Marked text={display(o.category.path)} query={query} /></b><small>{countNotes(notes, o.category.path) === 1 ? '1 note' : `${countNotes(notes, o.category.path)} notes`}</small></>))}
+                {categoryRows.map(o => row(o, <><b><Marked text={display(o.category.path)} query={query} /></b><small>{count(countNotes(notes, o.category.path), 'note')}</small></>))}
               </ul>
             )}
           </div>

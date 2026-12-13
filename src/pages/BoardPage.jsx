@@ -10,6 +10,7 @@ import { useBoardPath } from '../hooks/useBoardPath.js';
 import { useTree, useWorkspace } from '../hooks/useWorkspace.js';
 import { MAX_DEPTH, boardUrl, childrenOf, colorOf, countNotes, depth, getCategory, nameOf, notesUnder, parentOf, remapPath } from '../lib/categories.js';
 import { checklistTotal } from '../lib/notes.js';
+import { count } from '../lib/text.js';
 
 export default function BoardPage() {
   const { cats } = useWorkspace();
@@ -46,8 +47,8 @@ function Board({ path }) {
         <div>
           <h1>{name}</h1>
           <p className="sample">
-            {countNotes(notes, path)} notes
-            {children.length > 0 && ` · ${children.length} sub-categories`}
+            {count(countNotes(notes, path), 'note')}
+            {children.length > 0 && ` · ${count(children.length, 'sub-category', 'sub-categories')}`}
             {total > 0 && ` · ${done}/${total} checklist points done`}
           </p>
         </div>

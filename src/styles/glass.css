@@ -19,7 +19,7 @@ body{background:light-dark(#eef0fa,#07080f)}
 .ahead{background:light-dark(rgba(255,255,255,.3),rgba(10,10,20,.35));border-bottom:1px solid var(--gb)}
 .appbar{border:1px solid var(--gb);border-radius:20px;padding:10px 14px;margin-top:14px}
 .side{border:1px solid var(--gb);border-radius:24px;padding:16px 10px;margin-top:20px;top:14px;max-height:calc(100vh - 28px)}
-.shot{border:1px solid var(--gb);border-bottom:0}.rail{background:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.04));border-right:1px solid var(--gb)}
+.shot{border:1px solid var(--gb)}.rail{background:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.04));border-right:1px solid var(--gb)}
 .rail span.on{background:var(--g2)}
 .tile{border:1px solid var(--gb);position:relative}
 .tile.dark{background:light-dark(rgba(20,22,35,.62),rgba(0,0,0,.5));color:#f5f5f7}

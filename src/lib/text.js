@@ -42,4 +42,7 @@ export function rewriteInput(el, next) {
   return next;
 }
 
+/** count(1, 'note') -> "1 note", count(2, 'sub-category', 'sub-categories') */
+export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
 export const formatTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

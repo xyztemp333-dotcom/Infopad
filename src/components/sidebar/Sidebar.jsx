@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { useTree, useWorkspace } from '../../hooks/useWorkspace.js';
 import { OUTSIDE, useCategoryDrag } from '../../hooks/useCategoryDrag.js';
 import Icon from '../Icon.jsx';
@@ -8,10 +9,14 @@ export default function Sidebar() {
   const { cats, trash } = useWorkspace();
   const { adding, startAdding, move } = useTree();
   const drag = useCategoryDrag(move);
+  const { key } = useLocation();
+  const [open, setOpen] = useState(false); // phones only: the categories fold away under a button
+  useEffect(() => setOpen(false), [key]);
   return (
-    <aside className="side" id="side" aria-label="Categories" onDragStart={drag.onDragStart}>
+    <aside className={open ? 'side open' : 'side'} id="side" aria-label="Categories" onDragStart={drag.onDragStart}>
       <Link className="sidelink" to="/overview"><Icon name="grid" />Overview</Link>
       <Link className="sidelink" to="/trash"><Icon name="trash" />Trash{trash.length > 0 && <span className="sample">{trash.length}</span>}</Link>
+      <button type="button" className="sidelink sidetoggle" aria-expanded={open} aria-controls="tree" onClick={() => setOpen(!open)}>Categories<Icon name="caret" size={12} stroke={3} /></button>
       <div className="sidehead"><span>Categories</span><button type="button" aria-label="New category" title="New category" onClick={() => startAdding('')}>+</button></div>
       <ul className="tree" id="tree" role="list">
         {cats.length || adding === '' ? <CategoryTree parent="" drag={drag} /> : <li className="sample" style={{ padding: '8px 10px' }}>No categories yet.</li>}

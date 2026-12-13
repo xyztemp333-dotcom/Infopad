@@ -152,7 +152,7 @@ export default function CategoryPicker({ value, onSelect, onClear, ref }) {
   );
 
   return (
-    <div className="catbox">
+    <div className={value ? 'catbox chosen' : 'catbox'}>
       <label htmlFor="cat" className="lab">Category</label>
       <div className="combo">
         <input id="cat" ref={inputRef} className={error ? 'bad' : undefined} role="combobox" aria-expanded={listOpen} aria-controls="catlist" aria-autocomplete="list"
@@ -178,7 +178,7 @@ export default function CategoryPicker({ value, onSelect, onClear, ref }) {
           </div>
         </div>
       )}
-      <p className="sample" style={{ margin: '8px 0 0' }}>Tip: type <b>Personal / Marriage / Haldi</b> to make sub-categories in one go.</p>
+      <p className="sample cattip">Tip: type <b>Personal / Marriage / Haldi</b> to make sub-categories in one go.</p>
       {value && <SmartSuggestions key={value} path={value} />}
       <p className="ferr" id="cat-e" aria-live="polite">{error}</p>
       <div className="mycats">
